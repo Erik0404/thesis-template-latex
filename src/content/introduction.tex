@@ -1,7 +1,76 @@
 %----------------------------------------------------------------------------
 \chapter{\bevezetes}
+\label{chap:introduction}
 %----------------------------------------------------------------------------
 
-A bevezető tartalmazza a diplomaterv-kiírás elemzését, történelmi előzményeit, a feladat indokoltságát (a motiváció leírását), az eddigi megoldásokat, és ennek tükrében a hallgató megoldásának összefoglalását.
+A biztonságkritikus rendszerek (a vasúti biztosítóberendezések, a repülőgépek fedélzeti rendszerei vagy a gépjárművek vezérlései) 
+meghibásodása emberéleteket veszélyeztethet, ezért fejlesztésüket szigorú szabványok szabályozzák. 
+A vasúti EN~50128~\cite{EN50128}, a repülőgépipari DO-178C~\cite{DO178C} és a gépjárműipari ISO~26262~\cite{ISO26262} egyaránt 
+megköveteli, hogy a követelmények teljesülését a követelményekből levezetett tesztek igazolják, és hogy a követelmények és a 
+tesztek közötti kapcsolat nyomon követhető legyen~\cite{Gotel94}. Ennek megfelelően a fejlesztési ráfordítások jelentős részét 
+nem maga a megvalósítás, hanem a verifikáció és a validáció teszi ki~\cite{Myers11}.
 
-A bevezető szokás szerint a diplomaterv felépítésével záródik, azaz annak rövid leírásával, hogy melyik fejezet mivel foglalkozik.
+A követelményalapú teszteléshez minden követelményhez tesztstratégia készül, amely rögzíti, hogy a követelmény mely feltételek 
+mellett milyen kimenetet ír elő, és milyen lefedettséget kell a teszteknek elérniük. A legszigorúbb szinteken ez a feltételek 
+egyenkénti hatásának igazolását is jelenti~\cite{Hayhurst01}. A tesztstratégiákat ma jellemzően mérnökök írják kézzel, és a 
+követelmények változásával együtt kell karbantartaniuk őket. Ez lassú és költséges munka, amelyben könnyű hibázni. Egy kimaradt 
+feltételkombináció vagy egy hibásan megadott elvárt kimenet akár a tanúsításig is észrevétlen maradhat. A modellalapú tesztelés a 
+rendszer formális modelljéből automatikusan vezet le teszteseteket~\cite{Utting12}, ehhez azonban a követelményeket előbb 
+formalizálni kell, ami ugyanúgy szakértői munkát igényel, mint maguknak a teszteknek a megírása.
+
+Az LLM-et egyre szélesebb körben használják szoftverfejlesztési feladatok automatizálására, a követelménykezeléstől a 
+tesztelésig~\cite{Hou24}. Természetes nyelvű szövegből formális specifikációt is képesek előállítani~\cite{Cosler23}, 
+így kézenfekvő, hogy a tesztstratégiák elkészítését is rájuk bízzuk. Biztonságkritikus környezetben azonban minden eredménynek a 
+rendszer modelljére kell épülnie, és bizonyíthatóan összhangban kell lennie vele. Az LLM-ek kimenete erre nem ad garanciát, a 
+modellek gyakran folyékony, meggyőző, mégis hibás vagy kitalált tartalmat állítanak elő~\cite{Ji23}, a tesztek elvárt kimenetét 
+pedig akkor sem lehet ellenőrzés nélkül elfogadni, ha egyébként helyesnek tűnik~\cite{Barr15}. Az LLM-ek ellenőrzés nélküli 
+használata ezért elfogadhatatlan.
+
+Egy tesztstratégia hibái ráadásul nehezen vehetőek észre. Az LLM a követelményt a szándékoltnál szigorúbban vagy gyengébben 
+formalizálhatja, olyan helyzetet írhat le, amely a rendszerben elő sem fordulhat, vagy hibásan jelölheti meg, mely feltételek 
+teljesülnek egy szcenárióban. Ezek a hibák a stratégia szövegéből többnyire nem derülnek ki, csak a rendszer modelljével 
+összevetve. Egy túl szigorú formalizálás például abban válik láthatóvá, hogy a rendszer egy egyébként lehetséges állapotát kizárja. 
+Az ellenőrzéshez tehát olyan eszköz kell, amely a rendszer ismert részét rögzíti, a még nem ismert részt (például a rendszer 
+kimeneteit) a rendszer szabályai alapján maga vezeti le, és ha ez nem lehetséges, ellentmondást mutat ki.
+
+A modellalapú rendszertervezésben erre a gráfmegoldók adnak lehetőséget~\cite{Semerath18,Varro18}. A parciális modellek a 
+rendszer ismert és ismeretlen részét egységesen írják le~\cite{Marussy20}, a gráfmegoldó pedig olyan példánymodelleket állít elő 
+belőlük, amelyek minden kényszernek megfelelnek, vagy kimutatja, hogy ilyen modell nem létezik. A generált példánymodell így 
+egyszerre bizonyítja, hogy egy tesztszcenárió a rendszerben lehetséges, és megmutatja a hozzá tartozó elvárt kimenetet, a 
+kielégíthetetlenség pedig hibás formalizálást vagy lehetetlen helyzetet jelez.
+
+A dolgozat egy neuroszimbolikus megközelítést~\cite{Garcez23} mutat be, amely az LLM-eket formális, modellalapú ellenőrzéssel 
+ötvözve állít elő tesztstratégiát természetes nyelvű követelményekből. Az LLM egyetlen válaszban formalizálja a követelményt a 
+rendszer metamodelljének fogalmaival, megtervezi a tesztszcenáriókat, és összeállítja a tesztstratégiát. A választ a nyílt 
+forráskódú Refinery gráfmegoldó~\cite{Marussy24} ellenőrzi, a rendszer leírásából (a parciális modellből) és az LLM által javasolt 
+kényszerekből minden szcenárióhoz példánymodelleket generál, vagy kimutatja, hogy a szcenárió ellentmondásos. Az ellentmondásos 
+vagy hibás válasz a hibaüzenetekkel együtt visszakerül az LLM-hez, amely javított választ ad, hasonlóan a szimbolikus megoldókat 
+visszacsatolásra használó korábbi megközelítésekhez~\cite{Pan23}. Ennek köszönhetően a kimenetre csak a rendszerleírással 
+konzisztens tesztstratégia kerülhet, a generált példánymodellek pedig tesztorákulumként mutatják meg a rendszer elvárt viselkedését. 
+A szcenáriók lefedettségét a Refinery parciális modelljeivel összhangban négyértékű logikában értékeljük 
+ki~\cite{Belnap77,Marussy20}, a stratégia minden eleme pedig a követelmény szövegének azon részére hivatkozik, amelyből származik.
+
+%Ilyesmi kell az intro-ba? Ahol bemutatjuk, miről fog szólni a dolgozat és miket valósítottunk meg?
+A dolgozat fő eredményei a következők:
+\begin{itemize}
+	\item a tesztstratégia, a tesztszcenáriók és a nyomon követhetőség formális modellje (\aref{sec:impl-model}.~szakasz);
+	\item gráfmegoldáson alapuló ellenőrzési eljárás, amely a szcenáriókat elfogadott, kizárt és elutasított csoportokba sorolja, 
+	és a kizárás helyességét a megoldáshalmazok tartalmazási láncával igazolja (\aref{sec:impl-validation}.~szakasz);
+	\item visszacsatolási ciklus, amely a hibákat általános, a követelménytől független javítási tanácsokkal juttatja vissza az 
+	LLM-hez (\aref{sec:impl-feedback}.~szakasz);
+	\item négyértékű logikán alapuló lefedettség-elemzés, amely a feltétel/döntés lefedettséget a szcenáriók részleges 
+	jelöléseire is biztonságosan értelmezi (\aref{sec:impl-coverage}.~szakasz);
+	\item a megközelítés megvalósítása a Refinery keretrendszerre építve, és bemutatása egy ipari probléma által ihletett vasúti 
+	esettanulmányon (\aref{chap:overview}.~fejezet).
+\end{itemize}
+
+A mérnököknek így nem kell az alapoktól elkészíteniük a tesztstratégiákat, elegendő a formálisan ellenőrzött kimenetet 
+felülvizsgálniuk, ami csökkenti a munkaigényt, miközben megőrzi a modellalapú fejlesztés konzisztenciáját.
+
+%Erre szerintem nem lesz szükség/nem illik ide
+A dolgozat felépítése a következő. \Aref{chap:background}.~fejezet áttekinti a követelményalapú tesztelés, a nagy nyelvi modellek 
+és a parciális modelleken alapuló gráfmegoldás szükséges ismereteit, és bemutatja a futó példa metamodelljét. 
+\Aref{chap:overview}.~fejezet a megközelítés felépítését és lépéseit mutatja be a futó példán keresztül. 
+\Aref{chap:implementation}.~fejezet a megközelítés formális alapjait és megvalósítását részletezi: a válasz formális modelljét, 
+az ellenőrzés döntéseit, a visszacsatolást és a lefedettség-elemzést.
+% TODO: az értékelés és az összefoglalás fejezetének előrehivatkozása.

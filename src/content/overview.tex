@@ -3,10 +3,10 @@
 \label{chap:overview}
 %----------------------------------------------------------------------------
 
-A javasolt megközelítés egy természetes nyelvű követelményből és a rendszer formális metamodelljéből tesztstratégiát állít elő. Működése neuroszimbolikus: 
-a tesztstratégiát egy nagy nyelvi modell (LLM) javasolja, a Refinery gráfalapú következtető keretrendszer pedig a metamodell alapján formálisan ellenőrzi, 
-így a kimenetre csak ellenőrzött tesztstratégia kerülhet. A megközelítés felépítését \aref{fig:overview}.~ábra mutatja.
-% TODO: hivatkozás a Refineryt és az LLM-eket bemutató háttérfejezetre
+A javasolt megközelítés egy természetes nyelvű követelményből és a rendszer parciális modelljéből tesztstratégiát állít elő. 
+Működése neuroszimbolikus, a tesztstratégiát egy LLM javasolja, a Refinery gráfalapú következtető keretrendszer 
+(\aref{sec:bg-refinery}.~szakasz) pedig a rendszerleírás alapján formálisan ellenőrzi, így a kimenetre csak ellenőrzött 
+tesztstratégia kerülhet. A megközelítés felépítését \aref{fig:overview}.~ábra mutatja.
 
 \begin{figure}[!ht]
 	\centering
@@ -16,19 +16,19 @@ a tesztstratégiát egy nagy nyelvi modell (LLM) javasolja, a Refinery gráfalap
 \end{figure}
 
 \begin{description}
-	\item[Bemenetek.] A \emph{rendszer-metamodell} a rendszer formális modellje: leírja az elemek típusait és kapcsolatait, a rendszer rögzített elemeit, valamint a már formalizált rendszerszabályokat. A \emph{követelmény} egyetlen, természetes nyelven megfogalmazott rendszerkövetelmény.
-	\item[\elem{1} Formalizálás és teszttervezés.] Egyetlen LLM-hívás, amely a követelményből és a metamodellből háromrészes választ állít elő:
+	\item[Bemenetek.] A \emph{parciális modell} rendszer elemeinek típusait és kapcsolatait rögzíti, a rendszer ismert, rögzített elemeit írja le, illetve a rendszerkényszereket, ami pedig a rendszer már formalizált szabályait. A \emph{követelmény} egyetlen, természetes nyelven megfogalmazott rendszerkövetelmény.
+	\item[\elem{1} Formalizálás és teszttervezés.] Egyetlen LLM-hívás, amely a követelményből és a rendszerleírásból háromrészes választ állít elő:
 	\begin{itemize}
-		\item \emph{megszorítások}: a követelmény formalizálása a metamodell fogalmaival, gráf- és hibapredikátumok formájában, amelyek a metamodellt kiegészítik, de nem módosítják;
+		\item \emph{kényszerek}: a követelmény formalizálása a metamodell fogalmaival, gráf- és hibapredikátumok formájában, amelyek a rendszerleírást kiegészítik, de nem módosítják;
 		\item \emph{tesztszcenáriók}: néhány ténnyel rögzített bemeneti helyzetek, amelyekhez az LLM megjelöli, mely feltételek teljesülnek bennük. A negatív esetekben legalább egy feltétel nem teljesül;
 		\item \emph{tesztstratégia}: a követelmény atomi feltételei és elvárásai, valamint az ezeket összekötő szabályok.
 	\end{itemize}
-	\item[\elem{2} Megszorítások ellenőrzése.] A Refinery a metamodellel együtt betölti a megszorításokat, és ellenőrzi, hogy szintaktikai helyességüket, valamint azt, hogy csak létező típusokra és kapcsolatokra hivatkoznak-e, és nem módosítják a metamodellt.
-	\item[\elem{3} Szcenáriók megoldása.] A Refinery minden szcenárióhoz a metamodell, a megszorítások és a szcenárió tényei alapján példánymodelleket generál, vagy kimutatja, hogy a szcenárió ellentmondásos.
+	\item[\elem{2} Kényszerek ellenőrzése.] A Refinery a rendszerleírással együtt betölti a kényszereket, és ellenőrzi, hogy szintaktikailag helyesek-e, csak létező típusokra és kapcsolatokra hivatkoznak-e, és nem módosítják-e a rendszerleírást.
+	\item[\elem{3} Szcenáriók megoldása.] A Refinery minden szcenárióhoz a rendszerleírás, a kényszerek és a szcenárió tényei alapján példánymodelleket generál, vagy kimutatja, hogy a szcenárió ellentmondásos.
 	\item[\elem{4} Ellentmondó szcenárió vizsgálata.] Ellentmondásos szcenárió esetén a Refinery eldönti, hogy a helyzet már a metamodell szerkezete alapján is lehetetlen-e. A szerkezetileg lehetetlen negatív eseteket a megközelítés kizárja, a többi ellentmondásos szcenáriót elutasítja.
 	\item[\elem{5} Visszacsatolás.] Elutasított válasz esetén a hibaüzenetek visszakerülnek az LLM-hez, amely javított választ ad, legfeljebb három kísérlet történik.
 	\item[\elem{6} Lefedettség-elemzés.] Az elfogadott válaszból döntési tábla készül, amely megmutatja, mely feltételeket, szabályokat és elvárásokat tesztelik a szcenáriók, és hol vannak hiányok.
-	\item[\elem{7} Tesztstratégia-riport.] A mérnök által átnézhető kimenet, amely a tesztstratégiát, a megszorításokat, a szcenáriókat a példánymodelljeikkel, a lefedettség-elemzést és a validáció előzményeit tartalmazza.
+	\item[\elem{7} Tesztstratégia-riport.] A mérnök által átnézhető kimenet, amely a tesztstratégiát, a kényszereket, a szcenáriókat a példánymodelljeikkel, a lefedettség-elemzést és a validáció előzményeit tartalmazza.
 \end{description}
 
 
@@ -37,10 +37,9 @@ a tesztstratégiát egy nagy nyelvi modell (LLM) javasolja, a Refinery gráfalap
 \label{sec:overview-example}
 %----------------------------------------------------------------------------
 
-A megközelítést egy ipari probléma által ihletett vasúti esettanulmányon szemléltetjük, amelynek metamodellje egy vonat fedélzeti rendszerét írja le. 
-A vonathoz egy aktuális esemény tartozik, érkezés, indulás vagy vészfékezés, amely a vonat sebességét, a megállási ablakhoz viszonyított helyzetét és 
-az ajtók állapotát is meghatározza. Érkezéskor az ajtók mindig nyitva vannak. A fedélzeti komponensek, köztük a vonatvezérlő, az utaskijelző és a kezelőképernyő  
-portjaikon keresztül kapnak üzeneteket. A futó példa követelménye:
+A megközelítést \aref{sec:bg-models}.~szakaszban bemutatott vasúti esettanulmányon szemléltetjük, amelynek metamodelljét \aref{fig:bg-metamodel}.~ábra mutatja. 
+A parciális modell a vonatot, a fedélzeti rendszert, a komponenseket és a portjaikat rögzíti, az aktuális eseményt és az üzeneteket viszont nyitva hagyja. 
+A rendszerkényszerek többek között előírják, hogy érkezéskor minden célport -- a kezelőképernyőé, a vonatvezérlőé és az utaskijelzőé -- megkapja az \texttt{ArrivalEvent} üzenetet. A futó példa követelménye:
 \begin{quote}
 	\emph{IF the train event is Arrival AND the doors are DoorsOpen THEN the PassengerDisplayComponent must receive an ArrivalEvent via passengerDisplayPort.}
 \end{quote}
@@ -52,7 +51,7 @@ Eszerint ha a vonatesemény érkezés, és az ajtók nyitva vannak, az utaskijel
 \label{sec:overview-llm}
 %----------------------------------------------------------------------------
 
-Az \elem{1} LLM-hívás bemenete a követelmény, a teljes metamodell és a válasz szerkezetét rögzítő utasítások. A válasz részei egymásra hivatkoznak: a szcenáriók a stratégia feltételeit jelölik meg, a stratégia szabályai pedig a feltételeket kötik össze az elvárásokkal.
+Az \elem{1} LLM-hívás bemenete a követelmény, a teljes rendszerleírás és a válasz szerkezetét rögzítő utasítások. A válasz részei egymásra hivatkoznak: a szcenáriók a stratégia feltételeit jelölik meg, a stratégia szabályai pedig a feltételeket kötik össze az elvárásokkal.
 
 \paragraph{Tesztstratégia.} A stratégia a követelményt atomi feltételekre és elvárásokra bontja. A feltételek a rendszer bemeneteire és állapotára, az elvárások a kimeneteire vonatkoznak, a szabályok pedig megadják, mely feltételek mellett mely elvárások kötelezők. Minden feltétel és elvárás hivatkozik a követelmény szövegének arra a részére, amelyből származik, így a stratégia elemei visszakövethetők a követelményre. A futó példa stratégiáját \aref{tab:overview-strategy}.~táblázat mutatja.
 
@@ -73,7 +72,7 @@ Az \elem{1} LLM-hívás bemenete a követelmény, a teljes metamodell és a vál
 	\label{tab:overview-strategy}
 \end{table}
 
-\paragraph{Megszorítások.} A megszorítások a követelményt a metamodell fogalmaival formalizálják: a gráfpredikátumok a követelményben szereplő helyzeteket írják le, a hibapredikátumok pedig a követelményt sértő állapotokat, amelyek érvényes példánymodellben nem fordulhatnak elő. A futó példában egy gráfpredikátum azt írja le, hogy a vonat nyitott ajtókkal érkezik (C1 és C2), egy hibapredikátum pedig kizárja azokat az állapotokat, amelyekben ilyenkor a \texttt{passengerDisplayPort} nem kapja meg az \texttt{ArrivalEvent} üzenetet.
+\paragraph{Kényszerek.} A kényszerek a követelményt a metamodell fogalmaival formalizálják (\aref{sec:bg-predicates}.~szakasz): a gráfpredikátumok a követelményben szereplő helyzeteket írják le, a hibapredikátumok pedig a követelményt sértő állapotokat, amelyek érvényes példánymodellben nem fordulhatnak elő. A futó példában egy gráfpredikátum azt írja le, hogy a vonat nyitott ajtókkal érkezik (C1 és C2), egy hibapredikátum pedig kizárja azokat az állapotokat, amelyekben ilyenkor a \texttt{passengerDisplayPort} nem kapja meg az \texttt{ArrivalEvent} üzenetet.
 
 \paragraph{Tesztszcenáriók.} Egy szcenárió néhány ténnyel rögzít egy bemeneti helyzetet, és megjelöli, mely feltételek teljesülnek benne. A kimenetet nem rögzíti, azt a Refinery vezeti le (\aref{sec:overview-validation}.~szakasz). Az LLM a futó példához négy szcenáriót tervezett (\aref{tab:overview-decision}.~táblázat), közülük a TS1 a pozitív eset, amelyben a vonat nyitott ajtókkal érkezik, így a C1 és a C2 is teljesül.
 
@@ -83,7 +82,7 @@ Az \elem{1} LLM-hívás bemenete a követelmény, a teljes metamodell és a vál
 \label{sec:overview-validation}
 %----------------------------------------------------------------------------
 
-Az LLM-válasz ellenőrzését \aref{fig:overview-validation}.~ábra részletezi. A \elem{2} lépés elutasítja a választ, ha a megszorítások szintaktikailag hibásak, nem létező típusra vagy kapcsolatra hivatkoznak, vagy módosítanák a metamodellt, például új osztályt vagy tényt vezetnének be.
+Az LLM-válasz ellenőrzését \aref{fig:overview-validation}.~ábra részletezi. A \elem{2} lépés elutasítja a választ, ha a kényszerek szintaktikailag hibásak, nem létező típusra vagy kapcsolatra hivatkoznak, vagy módosítanák a rendszerleírást, például új osztályt vagy tényt vezetnének be.
 
 \begin{figure}[!ht]
 	\centering
@@ -92,18 +91,20 @@ Az LLM-válasz ellenőrzését \aref{fig:overview-validation}.~ábra részletezi
 	\label{fig:overview-validation}
 \end{figure}
 
-A \elem{3} lépésben a Refinery minden szcenárióhoz példánymodelleket keres, vagyis a rendszer olyan teljes, konkrét állapotait, amelyek tartalmazzák a szcenárió tényeit, és amelyekben a metamodell szabályai és a megszorítások is teljesülnek. Ha van ilyen modell, a szcenárió elfogadott, és a modellek megmutatják, hogyan kell viselkednie a rendszernek az adott helyzetben. \Aref{fig:overview-instance}.~ábra a TS1 egyik példánymodelljének részletét mutatja. A szcenárió csak az érkezést és a nyitott ajtókat rögzítette, a modellben mégis megjelenik az \texttt{ArrivalEvent} üzenet a \texttt{passengerDisplayPort} porton, vagyis teljesül az E1 elvárás. Az üzenet a vonatvezérlő és a kezelőképernyő portjára is eljut, amit a metamodell meglévő szabályai írnak elő.
+A \elem{3} lépésben a Refinery minden szcenárióhoz példánymodelleket keres, vagyis a rendszer olyan teljes, konkrét állapotait, amelyek tartalmazzák a szcenárió tényeit, és amelyekben a rendszerkényszerek és a kényszerek is teljesülnek. Ha van ilyen modell, a szcenárió elfogadott, és a modellek megmutatják, hogyan kell viselkednie a rendszernek az adott helyzetben. \Aref{fig:overview-instance}.~ábra a TS1 egyik, a Refinery által generált példánymodelljét mutatja. A szcenárió csak az érkezést és a nyitott ajtókat rögzítette, a modellben mégis megjelenik az \texttt{ArrivalEvent} üzenet a \texttt{passengerDisplayPort} porton, vagyis teljesül az E1 elvárás. Az üzenet a vonatvezérlő és a kezelőképernyő portjára is eljut, amit a rendszerkényszerek írnak elő, a generálás pedig a szcenárióban nem rögzített attribútumértékeket is kitölti: az érkezéshez nullás sebesség és megállási ablakon belüli helyzet tartozik.
 
+% TODO: a Refinery webes felületén generált gráfot ide kell menteni: figures/overview-instance-refinery.pdf (vagy .png)
+% (forrás: running_example_TS1.problem az alkalmazás repójának gyökerében).
 \begin{figure}[!ht]
 	\centering
-	\includegraphics[width=\textwidth]{figures/overview-instance.pdf}
-	\caption{A TS1 szcenárió egy példánymodelljének részlete. Szürke: a metamodell rögzített elemei, lila: a szcenárió bemeneti tényei, kék: a Refinery által generált elemek.}
+	\includegraphics[width=\textwidth]{figures/overview-instance-refinery.pdf}
+	\caption{A TS1 szcenárió egy, a Refinery által generált példánymodellje.}
 	\label{fig:overview-instance}
 \end{figure}
 
-Ha egy szcenárióhoz nincs példánymodell, a szcenárió ellentmondásos: vagy a helyzet a valóságban sem fordulhat elő, vagy a válasz hibás, például mert túl szigorúak a megszorítások. A \elem{4} lépés ezt úgy dönti el, hogy a szcenáriót csak a metamodell szerkezeti elemei (a típusok, a tartalmazási kapcsolatok és a multiplicitások) mentén, a szabályok és a megszorítások nélkül vizsgálja. Ha a helyzet már szerkezetileg is lehetetlen, és a szcenárió negatív eset, a megközelítés kizárja, hiszen ilyen bemenet a rendszerben nem állhat elő. Ilyen volna például a C2 feltétel negatív eseteként egy olyan érkezés, amelyben az ajtók zárva vannak. Minden más ellentmondásos szcenáriót elutasít.
+Ha egy szcenárióhoz nincs példánymodell, a szcenárió ellentmondásos: vagy a helyzet a valóságban sem fordulhat elő, vagy a válasz hibás, például mert túl szigorúak a kényszerek. A \elem{4} lépés ezt úgy dönti el, hogy a szcenáriót csak a metamodell szerkezeti elemei (a típusok, a tartalmazási kapcsolatok és a multiplicitások) mentén, a rendszerkényszerek és a kényszerek nélkül vizsgálja. Ha a helyzet már szerkezetileg is lehetetlen, és a szcenárió negatív eset, a megközelítés kizárja, hiszen ilyen bemenet a rendszerben nem állhat elő. Ilyen volna például a C2 feltétel negatív eseteként egy olyan érkezés, amelyben az ajtók zárva vannak. Minden más ellentmondásos szcenáriót elutasít.
 
-A rendszer elutasítja a választ, ha a megszorítások hibásak, ha valamelyik szcenáriója elutasított, vagy ha egyik szcenáriója sem elfogadott. Ekkor az \elem{5} visszacsatolás az összes hibaüzenetet visszaküldi az LLM-nek, amely új, teljes választ ad. A futó példában az első válasz megszorításai a követelményen túlmenő tiltást is tartalmaztak: érkezéskor az \texttt{ArrivalEvent} üzenet az utaskijelző portján kívül más porton nem jelenhetett meg. A metamodell szabályai szerint azonban érkezéskor ez az üzenet a vonatvezérlő és a kezelőképernyő portjára is eljut, ezért minden olyan szcenárió ellentmondásos lett, amelyben a vonat nyitott ajtókkal érkezik, és a Refinery elutasította a választ. A második válasz már csak a követelményben szereplő elvárást formalizálta, és a Refinery elfogadta.
+A rendszer elutasítja a választ, ha a kényszerek hibásak, ha valamelyik szcenáriója elutasított, vagy ha egyik szcenáriója sem elfogadott. Ekkor az \elem{5} visszacsatolás az összes hibaüzenetet visszaküldi az LLM-nek, amely új, teljes választ ad. A futó példában az első válasz kényszerei a követelményen túlmenő tiltást is tartalmaztak: érkezéskor az \texttt{ArrivalEvent} üzenet az utaskijelző portján kívül más porton nem jelenhetett meg. A rendszerkényszerek szerint azonban érkezéskor ez az üzenet a vonatvezérlő és a kezelőképernyő portjára is eljut, ezért minden olyan szcenárió ellentmondásos lett, amelyben a vonat nyitott ajtókkal érkezik, és a Refinery elutasította a választ. A második válasz már csak a követelményben szereplő elvárást formalizálta, és a Refinery elfogadta.
 
 
 %----------------------------------------------------------------------------
@@ -138,4 +139,4 @@ A tábla alapján három lefedettségi kritérium értékelhető:
 \end{itemize}
 A futó példa mindhárom kritériumot teljesíti (az érkezés zárt ajtókkal esetét a \elem{4} lépés szerkezetileg lehetetlenként kizárta).
 
-A \elem{7} tesztstratégia-riport a mérnöknek szóló, áttekinthető dokumentum. Tartalmazza a követelményt, a tesztstratégiát a forrásszövegekkel, a megszorításokat, a szcenáriókat a tényeikkel és egy-egy példánymodellel, a kizárt szcenáriókat, a lefedettség-elemzést, valamint az elutasított kísérleteket a hibaüzeneteikkel. Az elemek azonosítókkal hivatkoznak egymásra, így a riportban minden szcenárió, szabály, feltétel és elvárás visszakövethető a követelményre.
+A \elem{7} tesztstratégia-riport a mérnöknek szóló, áttekinthető dokumentum. Tartalmazza a követelményt, a tesztstratégiát a forrásszövegekkel, a kényszereket, a szcenáriókat a tényeikkel és egy-egy példánymodellel, a kizárt szcenáriókat, a lefedettség-elemzést, valamint az elutasított kísérleteket a hibaüzeneteikkel. Az elemek azonosítókkal hivatkoznak egymásra, így a riportban minden szcenárió, szabály, feltétel és elvárás visszakövethető a követelményre.
