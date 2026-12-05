@@ -16,7 +16,9 @@ tesztstratégia kerülhet. A megközelítés felépítését \aref{fig:overview}
 \end{figure}
 
 \begin{description}
-	\item[Bemenetek.] A \emph{parciális modell} rendszer elemeinek típusait és kapcsolatait rögzíti, a rendszer ismert, rögzített elemeit írja le, illetve a rendszerkényszereket, ami pedig a rendszer már formalizált szabályait. A \emph{követelmény} egyetlen, természetes nyelven megfogalmazott rendszerkövetelmény.
+	\item[Bemenetek.] A \emph{parciális modell} rendszer elemeinek típusait és kapcsolatait rögzíti, a rendszer ismert, rögzített elemeit írja le, 
+	illetve a rendszerkényszereket, ami pedig a rendszer már formalizált szabályait. A \emph{követelmény} egyetlen, természetes nyelven megfogalmazott 
+	rendszerkövetelmény. Ezek a példamodellben egy teljesen új funckiót, vagy egy meglévő részt konkretizálnak.
 	\item[\elem{1} Formalizálás és teszttervezés.] Egyetlen LLM-hívás, amely a követelményből és a rendszerleírásból háromrészes választ állít elő:
 	\begin{itemize}
 		\item \emph{kényszerek}: a követelmény formalizálása a metamodell fogalmaival, gráf- és hibapredikátumok formájában, amelyek a rendszerleírást kiegészítik, de nem módosítják;
@@ -39,7 +41,7 @@ tesztstratégia kerülhet. A megközelítés felépítését \aref{fig:overview}
 
 A megközelítést \aref{sec:bg-models}.~szakaszban bemutatott vasúti esettanulmányon szemléltetjük, amelynek metamodelljét \aref{fig:bg-metamodel}.~ábra mutatja. 
 A parciális modell a vonatot, a fedélzeti rendszert, a komponenseket és a portjaikat rögzíti, az aktuális eseményt és az üzeneteket viszont nyitva hagyja. 
-A rendszerkényszerek többek között előírják, hogy érkezéskor minden célport -- a kezelőképernyőé, a vonatvezérlőé és az utaskijelzőé -- megkapja az \texttt{ArrivalEvent} üzenetet. A futó példa követelménye:
+A kényszerek többek között előírják, hogy érkezéskor minden célport (a kezelőképernyőé, a vonatvezérlőé és az utaskijelzőé) megkapja az \texttt{ArrivalEvent} üzenetet. A futó példa követelménye:
 \begin{quote}
 	\emph{IF the train event is Arrival AND the doors are DoorsOpen THEN the PassengerDisplayComponent must receive an ArrivalEvent via passengerDisplayPort.}
 \end{quote}

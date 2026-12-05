@@ -11,22 +11,20 @@
 
 A biztonságkritikus rendszerek fejlesztési szabványai előírják, hogy a követelmények teljesülését a követelményekből levezetett 
 tesztek igazolják, és hogy a követelmények és a tesztek között nyomon követhető kapcsolat legyen. A nyomon követhetőség teszi 
-lehetővé, hogy egy termékről megállapítható legyen, melyik követelményből származik, és egy megváltozott követelmény minden 
-érintett terméke megtalálható legyen~\cite{Gotel94}. A tesztelés a fejlesztés idejének és költségének jelentős részét emészti 
+lehetővé, hogy egy tesztről, tervezési elemről vagy kódrészletről megállapítható legyen, melyik követelményből származik, és egy megváltozott követelmény minden 
+érintett eleme megtalálható legyen~\cite{Gotel94}. A tesztelés a fejlesztés idejének és költségének jelentős részét emészti 
 fel~\cite{Myers11}, ezért a tesztek tervezésének automatizálása régóta kutatott terület. A modellalapú tesztelés például a 
 rendszer formális modelljéből vezeti le a teszteseteket~\cite{Utting12}.
 
-Egy követelmény \emph{tesztstratégiája} rögzíti, hogy a követelmény mely feltételek mellett milyen kimenetet ír elő, 
-és hogy a teszteknek milyen lefedettséget kell elérniük. A teszteset a feltételek egy kombinációját valósítja meg, a 
-kimenet helyességéről pedig a \emph{tesztorákulum} dönt. Az orákulum előállítása a tesztautomatizálás egyik legnehezebb kérdése, 
+Egy teszteset a feltételek egy kombinációját valósítja meg, a 
+kimenet helyességéről pedig a \emph{tesztorákulum} dönt. Az orákulum előállítása a tesztautomatizálás egyik legnehezebb problémája, 
 mert ehhez a rendszer elvárt viselkedését kell ismerni~\cite{Barr15}.
 
 A követelmények gyakran feltételes szerkezetűek. Ha bizonyos feltételek teljesülnek, akkor a rendszernek egy adott kimenetet 
-kell adnia. A tesztelés az ilyen döntéseket logikai kifejezésként kezeli, amely atomi feltételekből logikai műveletekkel épül 
+kell előállítania. A tesztelés az ilyen döntéseket logikai kifejezésként kezeli, amely atomi feltételekből logikai műveletekkel épül 
 fel~\cite{Ammann16}. Jelölje $C$ a feltételek halmazát, $\varphi$ a döntés formuláját, $c[t]$ és $\varphi[t]$ pedig a $c$ feltétel 
 és a döntés értékét a $t$ tesztesetben.
 
-%Ilyet lehet csinálni?
 \begin{definition}[Feltétel- és döntéslefedettség]
 A $T$ tesztkészlet teljesíti a \emph{feltétellefedettséget}, ha minden $c \in C$ feltételhez van 
 olyan $t, t' \in T$, amelyre $c[t]$ igaz és $c[t']$ hamis. A \emph{döntéslefedettséget} akkor teljesíti, 
@@ -34,32 +32,31 @@ ha van olyan $t, t' \in T$, amelyre $\varphi[t]$ igaz és $\varphi[t']$ hamis. A
 kettő együttes teljesülése~\cite{Ammann16}.
 \end{definition}
 
-A két kritérium egymástól független: a $c_1 \land c_2$ döntést például a $(c_1, c_2) = (\mathrm{igaz}, \mathrm{hamis})$ és 
-$(\mathrm{hamis}, \mathrm{igaz})$ tesztek feltétellefedettség szerint lefedik, a döntés értéke azonban mindkettőben hamis. 
+A két kritériumból egyik sem vonja maga után a másikat: a $c_1 \land c_2$ döntést például a $(c_1, c_2) = (\mathrm{igaz}, \mathrm{hamis})$ és 
+$(\mathrm{hamis}, \mathrm{igaz})$ tesztek teljesítik a feltétellefedettséget, a döntés értéke azonban mindkettőben hamis. 
 A DO-178C legszigorúbb szintje ennél erősebb kritériumot, a módosított feltétel/döntés lefedettséget (MC/DC) írja elő, 
-amely azt is megköveteli, hogy minden feltétel egymagában is befolyásolja a döntés értékét~\cite{Hayhurst01}. 
+amely azt is megköveteli, hogy minden feltétel önmagában is meg tudja változtatni a döntés értékét~\cite{Ammann16,Hayhurst01}.
 A feltételek, a döntések és az elvárt kimenetek kapcsolata döntési táblával foglalható össze, amelynek sorai a feltételek 
 egy-egy értékkombinációját és az ahhoz tartozó kimenetet adják meg~\cite{Myers11}.
 
-%Neuroszimbolikus megközelítés bevezetése és definiálása. Ehhez szükséges LLM háttérismeret megadása. Nem vagyok benne biztos,
-%hogy ez ide nekünk kell.
 %----------------------------------------------------------------------------
 \section{Nagy nyelvi modellek}
 \label{sec:bg-llm}
 %----------------------------------------------------------------------------
 
 Az LLM-ek transzformer architektúrájú~\cite{Vaswani17} neurális hálók, amelyeket hatalmas szövegkorpuszon tanítanak a szöveg 
-folytatására. Elég nagy méretben a feladat leírásából és néhány példából, további tanítás nélkül is képesek új feladatokat 
+folytatására. Kellően nagy modellek a feladat leírásából és néhány példából, további tanítás nélkül is képesek új feladatokat 
 megoldani~\cite{Brown20}, ezért a szoftverfejlesztés szinte minden területén, a követelménykezeléstől a kódgeneráláson át a 
 tesztelésig alkalmazzák őket~\cite{Hou24}. Természetes nyelvű szövegből formális specifikációt is előállíthatnak. Az nl2spec 
 például időbeli logikai formulákat állít elő velük, és a felhasználó a részformulák szintjén javíthatja az eredményt~\cite{Cosler23}.
+%nl2spec csak példa, nem biztos hogy kell ide
 
-Az LLM-ek kimenete azonban nem megbízható. Gyakran folyékony és meggyőző, de a bemenetnek vagy a tényeknek ellentmondó szöveget 
-állítanak elő, amit hallucinációnak nevezünk~\cite{Ji23}. A modell a kimenet helyességére semmilyen garanciát nem ad, ezért 
+Az LLM-ek kimenete azonban nem megbízható. Gyakran helyesnek tűnő, de a bemenetnek vagy a tényeknek ellentmondó szöveget 
+állítanak elő, amit hallucinációnak nevezünk~\cite{Ji23}. A modell a kimenet helyességét nem garantálja, ezért 
 biztonságkritikus környezetben az eredményét ellenőrzés nélkül nem lehet felhasználni.
 
 A neuroszimbolikus megközelítések a neurális modellek tanulási képességét szimbolikus, logikai következtetéssel 
-ötvözik~\cite{Garcez23}. Ennek egyik gyakorlati mintája, hogy az LLM a feladatot formális nyelvre fordítja, a következtetést 
+ötvözik~\cite{Garcez23}. Gyakori megoldás, hogy az LLM a feladatot formális nyelvre fordítja, a következtetést 
 pedig egy szimbolikus megoldó végzi. A Logic-LM például így old meg logikai feladatokat, és a hibás formalizálást a megoldó 
 hibaüzenetei alapján javíttatja a modellel~\cite{Pan23}. Rokon ötlet az iteratív önjavítás, amelyben a modell a kapott 
 visszajelzés alapján finomítja korábbi kimenetét~\cite{Madaan23}. A dolgozat megközelítése is ezt a mintát követi, a 
@@ -72,30 +69,26 @@ modellhez (\aref{chap:overview}.~fejezet).
 \label{sec:bg-models}
 %----------------------------------------------------------------------------
 
-%Nem vagyok benne biztos, hogy a metamodelleket UML osztálydiagrammon szoktuk ábrázolni. Így ezt lehet érdemes lenne kivenni
-A modellalapú rendszertervezésben a rendszer elemeit és kapcsolataikat modell írja le, a modell fogalmait pedig a 
-\emph{metamodell} rögzíti. Az osztályokat és az öröklési hierarchiát, valamint az osztályok közötti referenciákat a 
+A modellalapú rendszertervezésben a rendszer elemeit és kapcsolataikat modell írja le. A modell fogalmait pedig a 
+\emph{metamodell} rögzíti, az osztályokat és az öröklési hierarchiát, valamint az osztályok közötti referenciákat a 
 multiplicitásokkal és a tartalmazási kapcsolatokkal együtt. A metamodelleket általában UML-osztálydiagramon 
 ábrázoljuk~\cite{UML251}. Formálisan a metamodell egy $\Sigma = \{C_1, \dots, C_n, R_1, \dots, R_m\}$ szignatúrát határoz meg, 
 amelyben minden $C_i$ osztálynak egy egyváltozós típuspredikátum, minden $R_j$ referenciának egy kétváltozós referenciapredikátum 
 felel meg~\cite{Varro18}.
 
-%Definícióba rakom, de nem tudom lehet-e ilyet, vagy van-e értelme?
 \begin{definition}[Példánymodell]
 A $\Sigma$ feletti \emph{példánymodell} az $M = \langle O_M, I_M \rangle$ logikai struktúra, ahol $O_M$ az objektumok véges 
 halmaza, $I_M$ pedig kétértékű interpretáció: minden $C$ osztályra $I_M(C) \colon O_M \to \{0, 1\}$, minden $R$ referenciára 
 $I_M(R) \colon O_M \times O_M \to \{0, 1\}$~\cite{Varro18}.
 \end{definition}
 
-%Bevezetem a futó példát inkább a background-ba az osztálydiagrammal együtt.
-A dolgozat futó példája egy ipari probléma által ihletett vasúti esettanulmány, amely egy vonat fedélzeti rendszerének 
-üzenetkezelését írja le. A metamodell futó példához szükséges részletét \aref{fig:bg-metamodel}.~ábra mutatja. 
-A vonathoz (\texttt{Train}) egy aktuális esemény (\texttt{trainEvent}) tartozik: 
+A dolgozat futó példája egy ipari probléma ihletett vasúti esettanulmány, amely egy vonat fedélzeti rendszerének 
+üzenetkezelését írja le. A metamodell a futó példához szükséges részletét \aref{fig:bg-metamodel}.~ábra mutatja. 
+A vonathoz (\texttt{Train}) egy aktuális esemény (\texttt{trainEvent}) tartozik, amely lehet 
 érkezés (\texttt{Arrival}), indulás (\texttt{Departure}) vagy vészfékezés (\texttt{EmergencyStop}). 
 A fedélzeti rendszer (\texttt{System}) komponensei (a kezelőképernyő (\texttt{OperationScreen}), a vonatvezérlő 
 (\texttt{TrainControlComponent}) és az utaskijelző (\texttt{PassengerDisplayComponent})) egy-egy porton (\texttt{Port}) 
-keresztül kapnak üzeneteket (\texttt{Bubble}). Az, hogy egy port mely üzeneteket kapja meg, az \texttt{allowedBubbles} 
-referencia adja meg.
+keresztül kapnak üzeneteket (\texttt{Bubble}). Az \texttt{allowedBubbles} referencia adja meg, hogy egy port mely üzeneteket kaphatja meg.
 
 \begin{figure}[!ht]
 	\centering
@@ -104,6 +97,8 @@ referencia adja meg.
 	\label{fig:bg-metamodel}
 \end{figure}
 
+% A refinery metamodellben lehetne az attribútumokat attribútumként felvenni, de a példánymodell generálás miatt vettük fel objektumként. 
+% Ettől függetlenül a futó példára még ez igaz, hogy a mi metamodellünk az attribútomokat objektumonkként ábrázolja.
 A metamodell az attribútumokat is objektumokként ábrázolja. A sebesség, a megállási ablakhoz viszonyított helyzet és az ajtók 
 állapota egy-egy absztrakt osztály (\texttt{Speed}, \texttt{StoppingWindowStatus}, \texttt{DoorState}), amelynek alosztályai a 
 lehetséges értékek, az esemény pedig tartalmazási referenciával kapcsolódik az értéket hordozó objektumhoz. Az attribútumértékek 
@@ -121,7 +116,7 @@ $I_M(\mathit{arrDoors})(\mathit{obj1}, \mathit{obj2}) = 1$.
 %----------------------------------------------------------------------------
 
 A modellgenerálás során a modell egy része még nem ismert, egyes tények biztosan fennállnak, mások biztosan nem, a többiről pedig 
-még nem született döntés. Az ilyen részleges tudást a \emph{parciális modellek} fejezik ki, amelyek egyszerre példánymodellek 
+még nem tudjuk. Az ilyen részleges tudást a \emph{parciális modellek} fejezik ki, amelyek egyszerre példánymodellek 
 egy halmazát írják le. A korábbi munkák ehhez háromértékű logikát használtak, amelyben egy harmadik, $\tfrac{1}{2}$ érték jelöli 
 a nem ismert tényeket~\cite{Semerath17,Varro18}. A parciális modellek specifikációs nyelve~\cite{Marussy20} és a 
 Refinery~\cite{RefineryDocs} ehelyett a Belnap--Dunn-féle négyértékű logikára épül~\cite{Belnap77}, amely negyedik értékként az 
@@ -130,7 +125,7 @@ ellentmondást is kifejezi, így az inkonzisztens modellelemek magában a parci�
 %11. oldalról szedtem, az article12-ből.
 \begin{definition}[Négyértékű logika]
 A négyértékű logika értékkészlete 
-$\mathbb{B}_4 = \{\mathsf{true}, \mathsf{false}, \mathsf{unknown}, \mathsf{error}\}$, amelyen két részbenrendezés 
+$\mathbb{B}_4 = \{\mathsf{true}, \mathsf{false}, \mathsf{unknown}, \mathsf{error}\}$, amelyen két parciális rendezés 
 értelmezett~\cite{Marussy20}. Az \emph{információs rendezés} szerint $X \sqsubseteq Y$, ha $X = \mathsf{unknown}$, 
 $X = Y$ vagy $Y = \mathsf{error}$. Az \emph{igazságrendezés} szerint $X \le Y$, ha $X = \mathsf{false}$, $X = Y$ 
 vagy $Y = \mathsf{true}$. A $\land$ konjunkció és a $\lor$ diszjunkció az igazságrendezés szerinti legnagyobb alsó, illetve 
@@ -157,12 +152,11 @@ legkisebb felső korlát, a $\neg$ tagadás felcseréli a $\mathsf{true}$ és a 
 \end{table}
 
 A $\mathsf{true}$, $\mathsf{false}$ és $\mathsf{unknown}$ értékek részleges, de ellentmondásmentes információt fejeznek ki. 
-Ezeken a műveletek a Kleene-féle erős háromértékű logika műveleteivel egyeznek meg~\cite{Kleene52}. Az $\mathsf{error}$ érték 
+Ezeken az értékeken a műveletek megegyeznek a Kleene-féle erős háromértékű logika műveleteivel~\cite{Kleene52}. Az $\mathsf{error}$ érték 
 ellentmondást jelez, a $\mathsf{true} \oplus \mathsf{false} = \mathsf{error}$ összevonás például azt fejezi ki, hogy egy tényt 
 igaznak és hamisnak is állítottunk. A műveletek legfontosabb tulajdonsága, hogy az információs rendezésre nézve 
 monotonok~\cite{Belnap77}, ha az operandusokról több információ derül ki, az eredményről sem lehet kevesebb.
 
-%Ezt a tételt kiszedném, egyenlőre magamnak raktam be. Szerintem a megértéshez nem szükséges a monotonitás megértése.
 \begin{theorem}[Monotonitás]
 \label{thm:bg-monotone}
 Ha $X \sqsubseteq X'$ és $Y \sqsubseteq Y'$, akkor $\neg X \sqsubseteq \neg X'$, $X \land Y \sqsubseteq X' \land Y'$ 
@@ -192,8 +186,8 @@ objektumokra $I_P(R)(p_1, p_2) \sqsubseteq I_Q(R)(q_1, q_2)$~\cite{Marussy20}.
 
 A finomítás tehát ismeretlen értékeket rögzít igaznak vagy hamisnak, a multiobjektumokat pedig csomópontokra bonthatja. 
 Egy parciális modell azoknak a konkrét, konzisztens példánymodelleknek a halmazát írja le, amelyek finomítással kaphatók belőle. 
-A futó példában a rendszer rögzített része (a \textit{t1} vonat, a fedélzeti rendszer, a komponensek és a portjaik) igaz tényekkel 
-adott, az aktuális esemény, az attribútumértékek és az üzenetek viszont ismeretlenek, ezekről a modellgenerálás dönt. Egy 
+A futó példában a rendszer rögzített része (a \textit{t1} vonat, a fedélzeti rendszer, a komponensek és a portjaik) igaz értétkű
+állításokkal rögzített, az aktuális esemény, az attribútumértékek és az üzenetek viszont ismeretlenek, ezekről a modellgenerálás dönt. Egy 
 tesztszcenárió tényei ezt a kezdeti parciális modellt finomítják.
 
 
@@ -202,15 +196,13 @@ tesztszcenárió tényei ezt a kezdeti parciális modellt finomítják.
 \label{sec:bg-predicates}
 %----------------------------------------------------------------------------
 
-%Itt hivatkoznánk a monotonitásra. Kell az ide nekünk?
 A \emph{gráfpredikátum} a szignatúra atomjaiból ($C(v)$, $R(v_1, v_2)$) logikai műveletekkel és kvantorokkal felépített 
 elsőrendű formula~\cite{Varro18}. Egy $\varphi$ predikátum értéke a $P$ parciális modellen, a szabad változók $Z$ lekötése 
 mellett, egy $[\![\varphi]\!]^P_Z \in \mathbb{B}_4$ érték. Az atomok értékét $I_P$ adja, a műveleteket 
 \aref{tab:bg-four}.~táblázat szerint kell kiértékelni, a kvantorokat pedig az objektumokra (azok létezését is figyelembe véve) 
 vett diszjunkcióként, illetve konjunkcióként~\cite{Marussy20}. Konkrét modellen ez a kiértékelés a megszokott kétértékű 
-kiértékeléssel egyezik meg~\cite{Varro18}. A monotonitás (\aref{thm:bg-monotone}.~tétel) a predikátumokra is átöröklődik.
+kiértékeléssel egyezik meg~\cite{Varro18}. A monotonitás (\aref{thm:bg-monotone}.~tétel) kiterjed a predikátumokra.
 
-%Szerintem ez se fog kelleni, legalábbis nem hivatkozok rá. Talán segíthet a megértésben.
 \begin{theorem}[Közelítés~\cite{Varro18}]
 \label{thm:bg-approx}
 Ha $P \sqsubseteq Q$, és egy $\varphi$ gráfpredikátum értéke $P$-n $\mathsf{true}$ vagy $\mathsf{false}$, 
@@ -239,12 +231,11 @@ határozza meg. Megoldásai $P_0$ azon konkrét, konzisztens finomításai, amel
 A feladat \emph{kielégíthetetlen}, ha $\mathrm{Sol}(P_0, T) = \emptyset$~\cite{Marussy20}.
 \end{definition}
 
-%Hatókör helyett kontextus határain belül?
-A gráfmegoldó a megoldások terében keres, a kezdeti parciális modellt lépésenként finomítja, és a közelítési tétel miatt minden 
+A gráfmegoldó a megoldások terében keres, a kezdeti parciális modellt lépésenként finomítja, és a közelítési tétel alapján minden 
 olyan ágat elvethet, amelyen valamelyik hibapredikátum már igaz~\cite{Varro18,Semerath18}. A generált modell méretét hatókörök 
 korlátozzák, így a megoldó vagy előállít egy megoldást, vagy kimutatja, hogy a hatókörökön belül nincs ilyen.
 
-A definícióból két egyszerű, de a későbbiekben fontos következmény adódik. Ha a $T'$ elmélet a $T$-t csak új 
+A definícióból két egyszerű következmény adódik, amelyekre később támaszkodunk. Ha a $T'$ elmélet a $T$-t csak új 
 predikátumdefiníciókkal és hibapredikátumokkal bővíti, akkor $T'$ minden megoldása (az új predikátumoktól eltekintve) $T$-nek is 
 megoldása, hiszen $T$ hibapredikátumai $T'$-ben is szerepelnek. Ha pedig a $P_1$ a $P_0$ finomítása, akkor a finomítás 
 tranzitivitása miatt $P_1$ minden megoldása $P_0$-nak is megoldása. Röviden:
@@ -253,7 +244,8 @@ tranzitivitása miatt $P_1$ minden megoldása $P_0$-nak is megoldása. Röviden:
 \mathrm{Sol}(P_0, T') \subseteq \mathrm{Sol}(P_0, T), \qquad P_0 \sqsubseteq P_1 \;\Longrightarrow\; 
 \mathrm{Sol}(P_1, T) \subseteq \mathrm{Sol}(P_0, T). \label{eq:bg-sol-mono}
 \end{equation}
-A kielégíthetetlenség logikai következményt is kifejez. Egy $a$ tény (például $R(o_1, o_2)$ két megnevezett objektumra) 
+
+A kielégíthetetlenséggel logikai következményt is ki lehet fejezni. Egy $a$ tény (például $R(o_1, o_2)$ két megnevezett objektumra) 
 akkor \emph{szükségszerű}, ha minden megoldásban igaz. Jelölje $P_0^{\neg a}$ azt a parciális modellt, amelyet $P_0$-ból úgy 
 kapunk, hogy $a$ értékét a $\mathsf{false}$ értékkel vonjuk össze. Ez $P_0$ finomítása, és megoldásai éppen azok a megoldások, 
 amelyekben $a$ nem teljesül, ezért
@@ -267,11 +259,11 @@ a \text{ szükségszerű} \iff \mathrm{Sol}(P_0^{\neg a}, T) = \emptyset. \label
 \label{sec:bg-refinery}
 %----------------------------------------------------------------------------
 
-A Refinery nyílt forráskódú, gráfmegoldáson alapuló keretrendszer konzisztens modellek generálására és 
-elemzésére~\cite{Marussy24}, amely a korábbi gráfmegoldó-kutatások eredményeire épül~\cite{Semerath18,Varro18}. 
-Nyelve a parciális modellek négyértékű szemantikáját követi~\cite{Marussy20,RefineryDocs}. Egy problémaleírás együtt tartalmazza 
+A Refinery nyílt forráskódú keretrendszer konzisztens modellek generálására és 
+elemzésére~\cite{Marussy24}, amely a korábbi gráfmegoldó-kutatások eredményeire épít~\cite{Semerath18,Varro18}. 
+Nyelve a parciális modellek négyértékű szemantikáját követi~\cite{Marussy20,RefineryDocs}. Egy problémaleírás tartalmazza 
 a metamodellt, a kezdeti parciális modellt és a kényszereket. A Refinery webes felülete a parciális és a generált modelleket 
-gráfként is megjeleníti, a modellgenerálás pedig programozói felületen keresztül is elérhető. \Aref{lst:bg-refinery}.~lista 
+gráfként is megjeleníti. \Aref{lst:bg-refinery}.~lista 
 a futó példa problémaleírásának egy részletét mutatja.
 
 \begin{lstlisting}[language=refinery,float=ht,caption={Részlet a futó példa Refinery-problémaleírásából.},label=lst:bg-refinery]
@@ -303,9 +295,9 @@ error missingArrivalEventBubble(Train t, Port p) <->
 scope Arrival = 0..1.
 \end{lstlisting}
 
-A metamodellt a \texttt{class} deklarációk adják. A \texttt{contains} kulcsszó tartalmazási referenciát vezet be, a szögletes 
-zárójelben a multiplicitás áll, amely elhagyva $[0..1]$, az \texttt{abstract} osztálynak pedig nem lehet közvetlen példánya. 
-A kezdeti parciális modellt állítások írják le: az \texttt{R(a, b).} alak igaz, a \texttt{!R(a, b).} hamis, a \texttt{?R(a, b).} 
+A metamodellt a \texttt{class} deklarációk adják. A \texttt{contains} kulcsszó tartalmazási referenciát vezet be. A szögletes 
+zárójelben a multiplicitás áll, elhagyása esetén értéke $[0..1]$. Az \texttt{abstract} osztálynak pedig nem lehet közvetlen példánya. 
+A kezdeti parciális modellt állítások írják le, így az \texttt{R(a, b).} alak igaz, a \texttt{!R(a, b).} hamis, a \texttt{?R(a, b).} 
 ismeretlen értéket rögzít, az egymásnak ellentmondó állítások pedig $\mathsf{error}$ értéket eredményeznek~\cite{RefineryDocs}. 
 A \texttt{default} kulcsszóval alacsonyabb prioritású állítás adható, amelynek \texttt{*} argumentuma minden objektumra vonatkozik. 
 Minden nem absztrakt \texttt{C} osztályhoz tartozik egy \texttt{C::new} multiobjektum, amely az osztály lehetséges új példányait 
@@ -313,7 +305,7 @@ képviseli; a \texttt{!exists(C::new)} állítás megtiltja, hogy a generált mo
 deklaráció megnevezett csomópontokat vezet be, amelyekre a predikátumok törzsében konstansként lehet hivatkozni.
 
 A \texttt{pred} kulcsszó gráfpredikátumot, az \texttt{error} hibapredikátumot definiál. A predikátum törzse diszjunktív 
-normálformájú: a vesszővel elválasztott literálok konjunkciót, a pontosvesszővel elválasztott ágak diszjunkciót alkotnak. 
+normálformájú így a vesszővel elválasztott literálok konjunkciót, a pontosvesszővel elválasztott ágak diszjunkciót alkotnak. 
 A paraméterlistában nem szereplő változók egzisztenciálisan kvantáltak, a tagadott literálok saját változói pedig 
 univerzálisan~\cite{RefineryDocs}. Az \texttt{error} deklaráció egyenértékű azzal, mintha a predikátumot mindenhol hamisnak 
 állítanánk, ami éppen \eqref{eq:bg-error} feltételt írja elő. Végül a \texttt{scope} deklarációk az egyes típusok példányszámát 
