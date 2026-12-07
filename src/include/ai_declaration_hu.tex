@@ -10,45 +10,37 @@
 
 \noindent $\boxtimes$ \textbf{Használtam} generatív MI segédeszközt. Az MI-vel generált tartalmakat ellenőriztem, a generált kimenetek valóságtartalmáról meggyőződtem, az alábbi táblázatban megfelelően jelöltem minden használatot.
 
-\small{\noindent
-	\begin{tabular}{|c|c|c|c|}\hline
-		\hspace{40mm} & \hspace{30mm} & \hspace{30mm} & \hspace{30mm} \\ 
-		\textbf{Felhasználási módok}	& \textbf{Generatív MI} 	& \textbf{Érintett részek} 	& \textbf{Használat becsült} \\
-		& \textbf{eszköz(ök) neve} & (fejezet, oldalszám, & \textbf{aránya} (felhasználási \\ 
-		& & hivatkozás) & módonként) \\
-		\hspace{40mm} & \hspace{30mm} & \hspace{30mm} & \hspace{30mm} \\ \hline \hline
+{\small\setlength{\LTleft}{0pt}
+	\begin{longtable}{|>{\raggedright\arraybackslash}p{34mm}|>{\raggedright\arraybackslash}p{30mm}|>{\raggedright\arraybackslash}p{38mm}|>{\raggedright\arraybackslash}p{26mm}|}\hline
+		\textbf{Felhasználási módok} & \textbf{Generatív MI eszköz(ök) neve} & \textbf{Érintett részek} (fejezet, oldalszám, hivatkozás) & \textbf{Használat becsült aránya} (felhasználási módonként) \\ \hline \hline
 		Irodalomkutatás & & & \\ \hline
-		\textbf{Prompt lényegi része}  &\multicolumn{3}{|l|}{} \\ \hline \hline
-		Programkód generálása & & & \\ \hline
-		\textbf{Prompt lényegi része } & \multicolumn{3}{|l|}{} \\ \hline \hline
-		Új ötletek, megoldási & & & \\ 
+		\textbf{Prompt lényegi része} & \multicolumn{3}{>{\raggedright\arraybackslash}p{102mm}|}{} \\ \hline \hline
+		Programkód generálása & GitHub Copilot (Claude Opus 5.5) & a kiértékelő keretrendszer (5.~fejezet) & kb.~10\% \\ \hline
+		\textbf{Prompt lényegi része} & \multicolumn{3}{>{\raggedright\arraybackslash}p{102mm}|}{Készíts kiértékelési módot a csak LLM és a csak Refinery alapmegoldáshoz} \\ \hline \hline
+		Új ötletek, megoldási & & & \\
 		javaslatok generálása & & & \\ \hline
-		\textbf{Prompt lényegi része}  &\multicolumn{3}{|l|}{} \\ \hline \hline
+		\textbf{Prompt lényegi része} & \multicolumn{3}{>{\raggedright\arraybackslash}p{102mm}|}{} \\ \hline \hline
 		Vázlat létrehozása & & & \\
 		(szövegstruktúra, & & & \\ 
 		vázlatpontok) & & & \\ \hline
-		\textbf{Prompt lényegi része}  &\multicolumn{3}{|l|}{} \\ \hline \hline
+		\textbf{Prompt lényegi része} & \multicolumn{3}{>{\raggedright\arraybackslash}p{102mm}|}{} \\ \hline \hline
 		Szövegblokkok létrehozása & & & \\ \hline
-		\textbf{Prompt lényegi része}  &\multicolumn{3}{|l|}{} \\ \hline \hline
+		\textbf{Prompt lényegi része} & \multicolumn{3}{>{\raggedright\arraybackslash}p{102mm}|}{} \\ \hline \hline
 		Képek generálása & & & \\
 		illusztrációs célból & & & \\ \hline
-		\textbf{Prompt lényegi része}  &\multicolumn{3}{|l|}{} \\ \hline \hline
+		\textbf{Prompt lényegi része} & \multicolumn{3}{>{\raggedright\arraybackslash}p{102mm}|}{} \\ \hline \hline
 		Adatvizualizáció, & & & \\
 		grafikonok generálása & & & \\
 		adatpontok alapján & & & \\ \hline
-		\textbf{Prompt lényegi része}  &\multicolumn{3}{|l|}{} \\ \hline \hline
+		\textbf{Prompt lényegi része} & \multicolumn{3}{>{\raggedright\arraybackslash}p{102mm}|}{} \\ \hline \hline
 		Prezentáció készítése & & & \\ \hline
-		\textbf{Prompt lényegi része}  &\multicolumn{3}{|l|}{} \\ \hline \hline
-		Egyéb (nevezze meg) & & & \\ \hline
-		\textbf{Prompt lényegi része}  &\multicolumn{3}{|l|}{} \\ \hline
-		\multicolumn{3}{|l|}{\textbf{Összesített százalékos érték (a feladat érdemi részére nézve):}} & \\ \hline
-		\multicolumn{4}{|l|}{\textbf{Összesített érték rövid, szöveges indoklása:}} \\ 
-		\multicolumn{4}{|l|}{} \\ 
-		\multicolumn{4}{|l|}{} \\
-		\multicolumn{4}{|l|}{} \\
-		\multicolumn{4}{|l|}{} \\ \hline
-		
-	\end{tabular}
+		\textbf{Prompt lényegi része} & \multicolumn{3}{>{\raggedright\arraybackslash}p{102mm}|}{} \\ \hline \hline
+		Egyéb (fordítás, nyelvi ellenőrzés) & GitHub Copilot (Claude Opus 5.5) & szakkifejezések fordítása és a teljes dolgozat nyelvi ellenőrzése & kb.~5\% \\ \hline
+		\textbf{Prompt lényegi része} & \multicolumn{3}{>{\raggedright\arraybackslash}p{102mm}|}{Fordítsd le magyarra a szakkifejezéseket, és ellenőrizd a szöveg nyelvhelyességét.} \\ \hline
+		\multicolumn{3}{|l|}{\textbf{Összesített százalékos érték (a feladat érdemi részére nézve):}} & kb.~5\% \\ \hline
+		\multicolumn{4}{|l|}{\textbf{Összesített érték rövid, szöveges indoklása:}} \\
+		\multicolumn{4}{|>{\raggedright\arraybackslash}p{140mm}|}{Az MI fordításban és nyelvi ellenőrzésben segített, valamint az alapmegoldás kiértékeléséhez szükséges forráskód egy részét generálta. Minden MI-vel készült részt átnéztem, ellenőriztem.} \\ \hline
+	\end{longtable}
 } % end of \small
 
 

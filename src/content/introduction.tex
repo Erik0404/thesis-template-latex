@@ -3,19 +3,13 @@
 \label{chap:introduction}
 %----------------------------------------------------------------------------
 
-A biztonságkritikus rendszerek (a vasúti biztosítóberendezések, a repülőgépek fedélzeti rendszerei vagy a gépjárművek vezérlései) 
-meghibásodása emberéleteket veszélyeztethet, ezért fejlesztésüket szigorú szabványok szabályozzák. 
-A vasúti EN~50128~\cite{EN50128}, a repülőgépipari DO-178C~\cite{DO178C} és a gépjárműipari ISO~26262~\cite{ISO26262} egyaránt 
-megköveteli, hogy a követelmények teljesülését az azokból levezetett tesztek igazolják, és hogy a követelmények és a 
-tesztek közötti kapcsolat nyomon követhető legyen~\cite{Gotel94}. Emiatt az erőforrások jelentős részét 
-nem maga a megvalósítás, hanem a verifikáció és a validáció teszi ki~\cite{Myers11}.
+A biztonságkritikus rendszerek az élet számos területén jelen vannak, többek között a vasúti biztosítóberendezésekben, a repülőgépek fedélzeti rendszereiben és a gépjárművek vezérlőegységeiben. Fejlesztésüket szigorú iparági szabványok szabályozzák, mint például a vasúti alkalmazásokra vonatkozó EN~50128~\cite{EN50128}, a repülőgépipari DO-178C~\cite{DO178C}, valamint a gépjárműipari ISO~26262~\cite{ISO26262}. E szabályozások szigorúságát az indokolja, hogy az ilyen rendszerek meghibásodása súlyos következményekkel járhat, beleértve az emberi sérüléseket, valamint a környezeti és anyagi károkat. Ennek megfelelően a szabványok megkövetelik a követelmények teljesülésének tesztekkel történő igazolását, továbbá biztosítani kell a követelmények és az azokhoz kapcsolódó tesztek közötti kapcsolat nyomon követhetőségét~\cite{Gotel94}. Mindezek következtében a fejlesztési erőforrások jelentős részét nem csupán a rendszer megvalósítása, hanem a verifikációs és validációs tevékenységek is lekötik~\cite{Myers11}.
 %Gotel94-es szakirodalomban van a requirement traceability -> Ez csak 5.1 és 5.2-es alfejezetek, oldalszám sztm nem kell.
 %Myers11 inkább a tesztelésről szól, de a 2. fejezetben van egy diagram, ami a fejlesztési folyamatban a verifikáció és validáció arányát mutatja
 
 A követelményalapú tesztelés során minden követelményhez tesztstratégia készül. Ez leírja, hogy a követelmény mely feltételek 
 mellett milyen kimenetet ír elő, egy fedettségi táblázat pedig azt jelöli, hogy melyik állapotot melyik tesztlépés ellenőrzi. A legszigorúbb 
-integritási szinteken a feltételek egyenkénti hatását is igazolni kell~\cite{Hayhurst01}. A tesztstratégiákat ma jellemzően mérnökök írják kézzel, és a 
-követelmények változásával párhuzamosan karban is kell tartani őket. Ez lassú és költséges munka, amelyben könnyű hibázni. Egy kimaradt 
+integritási szinteken a feltételek egyenkénti hatását is igazolni kell~\cite{Hayhurst01}. A tesztstratégiákat ma jellemzően mérnökök készítik manuálisan, és a követelmények változása azok folyamatos felülvizsgálatát és aktualizálását is megköveteli. Ez lassú és költséges munka, amelyben könnyű hibázni. Egy kimaradt 
 feltételkombináció vagy egy hibásan megadott elvárt kimenet akár a tanúsításig is észrevétlen maradhat. A modellalapú tesztelés a 
 rendszer formális modelljéből automatikusan állít elő teszteseteket~\cite{Utting12}, ehhez viszont a követelményeket előbb 
 formalizálni kell, ami a tesztek megírásához hasonlóan szakértői munka.
@@ -49,14 +43,17 @@ vagy hibás válasz a hibaüzenetekkel együtt visszakerül az LLM-hez, amely ja
 visszacsatolásra használó korábbi megközelítésekhez~\cite{Pan23}. Így a kimenetre csak a rendszer modelljével 
 konzisztens tesztstratégia kerülhet, a generált példánymodellek pedig tesztorákulumként mutatják meg a rendszer elvárt viselkedését. 
 A szcenáriók lefedettségét a Refinery parciális modelljeivel összhangban négyértékű logikában értékeljük 
-ki~\cite{Belnap77,Marussy20}, a stratégia minden eleme pedig a követelmény szövegének azon részére hivatkozik, amelyből származik.
+ki~\cite{Belnap77,Marussy20}, a stratégia minden eleme a követelmény szövegének azon részére hivatkozik, amelyből származik.
 
 A mérnökök így a tesztstratégiák megírása helyett a formálisan ellenőrzött kimenetet nézik át, ami kevesebb munkát 
 jelent anélkül, hogy a modellalapú fejlesztés konzisztenciája sérülne.
 
 \Aref{chap:background}.~fejezet áttekinti a követelményalapú tesztelés, a nagy nyelvi modellek 
-és a parciális modelleken alapuló gráfmegoldás szükséges ismereteit, és bemutatja a futó példa metamodelljét. 
+és a parciális modelleken alapuló gráfmegoldás szükséges ismereteit, bemutatja a futó példa metamodelljét, és elhelyezi a 
+dolgozatot a kapcsolódó munkák között. 
 \Aref{chap:overview}.~fejezet a megközelítés felépítését és lépéseit mutatja be a futó példán keresztül. 
 \Aref{chap:implementation}.~fejezet a megközelítés formális alapjait és megvalósítását részletezi, a válasz formális modelljét, 
 az ellenőrzés döntéseit, a visszacsatolást és a lefedettség-elemzést.
-% TODO: az értékelés és az összefoglalás fejezetének előrehivatkozása.
+\Aref{chap:evaluation}.~fejezet a megközelítést nyolc követelményen értékeli, és összeveti azzal, amit az LLM, illetve 
+a Refinery önmagában elér. Végül \aref{chap:conclusion}.~fejezet összefoglalja az eredményeket, és továbbfejlesztési 
+lehetőségeket vet fel.

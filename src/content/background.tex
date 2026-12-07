@@ -10,7 +10,7 @@
 %----------------------------------------------------------------------------
 
 A biztonságkritikus rendszerek fejlesztési szabványai előírják, hogy a követelmények teljesülését a követelményekből levezetett 
-tesztek igazolják, és hogy a követelmények és a tesztek között nyomon követhető kapcsolat legyen. A nyomon követhetőség teszi 
+tesztek igazolják, és ezek között nyomon követhető kapcsolat legyen. A nyomon követhetőség teszi 
 lehetővé, hogy egy tesztről, tervezési elemről vagy kódrészletről megállapítható legyen, melyik követelményből származik, és egy megváltozott követelmény minden 
 érintett eleme megtalálható legyen~\cite{Gotel94}. A tesztelés a fejlesztés idejének és költségének jelentős részét emészti 
 fel~\cite{Myers11}, ezért a tesztek tervezésének automatizálása régóta kutatott terület. A modellalapú tesztelés például a 
@@ -22,17 +22,18 @@ mert ehhez a rendszer elvárt viselkedését kell ismerni~\cite{Barr15}.
 
 A követelmények gyakran feltételes szerkezetűek. Ha bizonyos feltételek teljesülnek, akkor a rendszernek egy adott kimenetet 
 kell előállítania. A tesztelés az ilyen döntéseket logikai kifejezésként kezeli, amely atomi feltételekből logikai műveletekkel épül 
-fel~\cite{Ammann16}. Jelölje $C$ a feltételek halmazát, $\varphi$ a döntés formuláját, $c[t]$ és $\varphi[t]$ pedig a $c$ feltétel 
-és a döntés értékét a $t$ tesztesetben.
+fel~\cite{Ammann16}. Jelölje $C$ a feltételek halmazát és $\varphi$ a döntés formuláját. Egy teszteset a feltételek értékét 
+rögzíti, ezért a $v \colon C \to \{\mathrm{igaz}, \mathrm{hamis}\}$ hozzárendeléssel írható le, amelyben a döntés értéke 
+$\varphi(v)$. A tesztkészlet ilyen hozzárendelések $V$ halmaza.
 
-\begin{definition}[Feltétel- és döntéslefedettség]
-A $T$ tesztkészlet teljesíti a \emph{feltétellefedettséget}, ha minden $c \in C$ feltételhez van 
-olyan $t, t' \in T$, amelyre $c[t]$ igaz és $c[t']$ hamis. A \emph{döntéslefedettséget} akkor teljesíti, 
-ha van olyan $t, t' \in T$, amelyre $\varphi[t]$ igaz és $\varphi[t']$ hamis. A \emph{feltétel/döntés lefedettség} a 
-kettő együttes teljesülése~\cite{Ammann16}.
+\begin{definition}[Feltétel- és döntéslefedettség~\cite{Ammann16}]
+A $V$ tesztkészlet teljesíti a \emph{feltétellefedettséget}, ha minden $c \in C$ feltételhez van 
+olyan $v, v' \in V$, amelyre $v(c)$ igaz és $v'(c)$ hamis. A \emph{döntéslefedettséget} akkor teljesíti, 
+ha van olyan $v, v' \in V$, amelyre $\varphi(v)$ igaz és $\varphi(v')$ hamis. A \emph{feltétel/döntés lefedettség} a 
+kettő együttes teljesülése.
 \end{definition}
 
-A két kritériumból egyik sem vonja maga után a másikat: a $c_1 \land c_2$ döntést például a $(c_1, c_2) = (\mathrm{igaz}, \mathrm{hamis})$ és 
+A két kritériumból egyik sem vonja maga után a másikat. A $c_1 \land c_2$ döntésnél például a $(c_1, c_2) = (\mathrm{igaz}, \mathrm{hamis})$ és 
 $(\mathrm{hamis}, \mathrm{igaz})$ tesztek teljesítik a feltétellefedettséget, a döntés értéke azonban mindkettőben hamis. 
 A DO-178C legszigorúbb szintje ennél erősebb kritériumot, a módosított feltétel/döntés lefedettséget (MC/DC) írja elő, 
 amely azt is megköveteli, hogy minden feltétel önmagában is meg tudja változtatni a döntés értékét~\cite{Ammann16,Hayhurst01}.
@@ -72,22 +73,23 @@ modellhez (\aref{chap:overview}.~fejezet).
 A modellalapú rendszertervezésben a rendszer elemeit és kapcsolataikat modell írja le. A modell fogalmait pedig a 
 \emph{metamodell} rögzíti, az osztályokat és az öröklési hierarchiát, valamint az osztályok közötti referenciákat a 
 multiplicitásokkal és a tartalmazási kapcsolatokkal együtt. A metamodelleket általában UML-osztálydiagramon 
-ábrázoljuk~\cite{UML251}. Formálisan a metamodell egy $\Sigma = \{C_1, \dots, C_n, R_1, \dots, R_m\}$ szignatúrát határoz meg, 
-amelyben minden $C_i$ osztálynak egy egyváltozós típuspredikátum, minden $R_j$ referenciának egy kétváltozós referenciapredikátum 
-felel meg~\cite{Varro18}.
+ábrázoljuk~\cite{UML251}. Formálisan a metamodell egy 
+$\Sigma = \{\mathit{CL}_1, \dots, \mathit{CL}_n, \mathit{REF}_1, \dots, \mathit{REF}_m\}$ szignatúrát határoz meg, 
+amelyben minden $\mathit{CL}_i$ osztálynak egy egyváltozós típuspredikátum, minden $\mathit{REF}_j$ referenciának egy kétváltozós 
+referenciapredikátum felel meg~\cite{Varro18}.
 
-\begin{definition}[Példánymodell]
+\begin{definition}[Példánymodell~\cite{Varro18}]
 A $\Sigma$ feletti \emph{példánymodell} az $M = \langle O_M, I_M \rangle$ logikai struktúra, ahol $O_M$ az objektumok véges 
-halmaza, $I_M$ pedig kétértékű interpretáció: minden $C$ osztályra $I_M(C) \colon O_M \to \{0, 1\}$, minden $R$ referenciára 
-$I_M(R) \colon O_M \times O_M \to \{0, 1\}$~\cite{Varro18}.
+halmaza, $I_M$ pedig kétértékű interpretáció. Minden $\mathit{CL}$ osztályra $I_M(\mathit{CL}) \colon O_M \to \{0, 1\}$, minden 
+$\mathit{REF}$ referenciára $I_M(\mathit{REF}) \colon O_M \times O_M \to \{0, 1\}$.
 \end{definition}
 
 A dolgozat futó példája egy ipari probléma ihletett vasúti esettanulmány, amely egy vonat fedélzeti rendszerének 
 üzenetkezelését írja le. A metamodell a futó példához szükséges részletét \aref{fig:bg-metamodel}.~ábra mutatja. 
 A vonathoz (\texttt{Train}) egy aktuális esemény (\texttt{trainEvent}) tartozik, amely lehet 
 érkezés (\texttt{Arrival}), indulás (\texttt{Departure}) vagy vészfékezés (\texttt{EmergencyStop}). 
-A fedélzeti rendszer (\texttt{System}) komponensei (a kezelőképernyő (\texttt{OperationScreen}), a vonatvezérlő 
-(\texttt{TrainControlComponent}) és az utaskijelző (\texttt{PassengerDisplayComponent})) egy-egy porton (\texttt{Port}) 
+A fedélzeti rendszer (\texttt{System}) komponensei, vagyis a kezelőképernyő (\texttt{OperationScreen}), a vonatvezérlő 
+(\texttt{TrainControlComponent}) és az utaskijelző (\texttt{PassengerDisplayComponent}), egy-egy porton (\texttt{Port}) 
 keresztül kapnak üzeneteket (\texttt{Bubble}). Az \texttt{allowedBubbles} referencia adja meg, hogy egy port mely üzeneteket kaphatja meg.
 
 \begin{figure}[!ht]
@@ -116,17 +118,17 @@ $I_M(\mathit{arrDoors})(\mathit{obj1}, \mathit{obj2}) = 1$.
 %----------------------------------------------------------------------------
 
 A modellgenerálás során a modell egy része még nem ismert, egyes tények biztosan fennállnak, mások biztosan nem, a többiről pedig 
-még nem tudjuk. Az ilyen részleges tudást a \emph{parciális modellek} fejezik ki, amelyek egyszerre példánymodellek 
-egy halmazát írják le. A korábbi munkák ehhez háromértékű logikát használtak, amelyben egy harmadik, $\tfrac{1}{2}$ érték jelöli 
+még nem tudjuk. Az ilyen részleges tudást a \emph{parciális modellek} fejezik ki, amelyek egyaránt érvényesek lehetnek több, teljesen specifikált példánymodellre. 
+A korábbi munkák ehhez háromértékű logikát használtak, amelyben egy harmadik, $\tfrac{1}{2}$ érték jelöli 
 a nem ismert tényeket~\cite{Semerath17,Varro18}. A parciális modellek specifikációs nyelve~\cite{Marussy20} és a 
 Refinery~\cite{RefineryDocs} ehelyett a Belnap--Dunn-féle négyértékű logikára épül~\cite{Belnap77}, amely negyedik értékként az 
 ellentmondást is kifejezi, így az inkonzisztens modellelemek magában a parciális modellben jelölhetők meg.
 
 %11. oldalról szedtem, az article12-ből.
-\begin{definition}[Négyértékű logika]
+\begin{definition}[Négyértékű logika~\cite{Marussy20}]
 A négyértékű logika értékkészlete 
 $\mathbb{B}_4 = \{\mathsf{true}, \mathsf{false}, \mathsf{unknown}, \mathsf{error}\}$, amelyen két parciális rendezés 
-értelmezett~\cite{Marussy20}. Az \emph{információs rendezés} szerint $X \sqsubseteq Y$, ha $X = \mathsf{unknown}$, 
+értelmezett. Az \emph{információs rendezés} szerint $X \sqsubseteq Y$, ha $X = \mathsf{unknown}$, 
 $X = Y$ vagy $Y = \mathsf{error}$. Az \emph{igazságrendezés} szerint $X \le Y$, ha $X = \mathsf{false}$, $X = Y$ 
 vagy $Y = \mathsf{true}$. A $\land$ konjunkció és a $\lor$ diszjunkció az igazságrendezés szerinti legnagyobb alsó, illetve 
 legkisebb felső korlát, a $\neg$ tagadás felcseréli a $\mathsf{true}$ és a $\mathsf{false}$ értéket, a $\oplus$ információs 
@@ -147,7 +149,7 @@ legkisebb felső korlát, a $\neg$ tagadás felcseréli a $\mathsf{true}$ és a 
 		$\mathsf{e}$ & $\mathsf{e}$ & & $\mathsf{e}$ & $\mathsf{e}$ & $\mathsf{f}$ & $\mathsf{f}$ & $\mathsf{e}$ & & $\mathsf{e}$ & $\mathsf{t}$ & $\mathsf{e}$ & $\mathsf{t}$ & $\mathsf{e}$ & & $\mathsf{e}$ & $\mathsf{e}$ & $\mathsf{e}$ & $\mathsf{e}$ & $\mathsf{e}$ \\
 		\bottomrule
 	\end{tabular}
-	\caption{A négyértékű logika műveletei~\cite{Marussy20}: $\mathsf{t} = \mathsf{true}$, $\mathsf{f} = \mathsf{false}$, $\mathsf{u} = \mathsf{unknown}$, $\mathsf{e} = \mathsf{error}$. A kétoperandusú műveleteknél a sor a bal, az oszlop a jobb oldali operandus.}
+	\caption{A négyértékű logika műveletei~\cite{Marussy20}. A $\mathsf{t}$, $\mathsf{f}$, $\mathsf{u}$ és $\mathsf{e}$ rövidítés a $\mathsf{true}$, a $\mathsf{false}$, az $\mathsf{unknown}$ és az $\mathsf{error}$ értéket jelöli. A kétoperandusú műveleteknél a sor a bal, az oszlop a jobb oldali operandus.}
 	\label{tab:bg-four}
 \end{table}
 
@@ -164,11 +166,12 @@ Ha $X \sqsubseteq X'$ és $Y \sqsubseteq Y'$, akkor $\neg X \sqsubseteq \neg X'$
 \end{theorem}
 
 %Szintén az article12-ből szedtem a 11-12. oldalról.
-\begin{definition}[Parciális modell]
+\begin{definition}[Parciális modell~\cite{Marussy20}]
 A $\Sigma$ feletti \emph{parciális modell} a $P = \langle O_P, I_P \rangle$ struktúra, ahol $O_P$ az objektumok véges 
-halmaza, $I_P$ pedig négyértékű interpretáció: minden $C$ osztályra $I_P(C) \colon O_P \to \mathbb{B}_4$, minden $R$ 
-referenciára $I_P(R) \colon O_P \times O_P \to \mathbb{B}_4$~\cite{Marussy20}. A $P$ parciális modell \emph{konkrét}, 
-ha minden értéke $\mathsf{true}$ vagy $\mathsf{false}$, és \emph{inkonzisztens}, ha valamelyik értéke $\mathsf{error}$.
+halmaza, $I_P$ pedig négyértékű interpretáció. Minden $\mathit{CL}$ osztályra $I_P(\mathit{CL}) \colon O_P \to \mathbb{B}_4$, 
+minden $\mathit{REF}$ referenciára $I_P(\mathit{REF}) \colon O_P \times O_P \to \mathbb{B}_4$. A $P$ parciális 
+modell \emph{konkrét}, ha minden értéke $\mathsf{true}$ vagy $\mathsf{false}$, és \emph{inkonzisztens}, ha valamelyik értéke 
+$\mathsf{error}$.
 \end{definition}
 
 A szignatúra két beépített szimbólumot is tartalmaz. Az $\mathit{exists}$ azt adja meg, hogy egy objektum biztosan létezik-e, 
@@ -177,16 +180,18 @@ képvisel-e~\cite{Marussy20,RefineryDocs}. Egy konkrét parciális modell lénye
 viszont konzisztens példánymodell már nem állítható elő.
 
 %Def8 az article12-ből.
-\begin{definition}[Finomítás]
+\begin{definition}[Finomítás~\cite{Marussy20}]
 A $Q$ parciális modell a $P$ \emph{finomítása} ($P \sqsubseteq Q$), ha van olyan $\mathit{ref} \colon O_P \to 2^{O_Q}$ leképezés, 
 amely szerint $Q$ minden objektuma $P$ valamely objektumából származik, a $P$-ben biztosan létező objektumok nem tűnnek el, és 
-minden $R$ szimbólumra, $p_1, p_2 \in O_P$ objektumokra, valamint $q_1 \in \mathit{ref}(p_1)$, $q_2 \in \mathit{ref}(p_2)$ 
-objektumokra $I_P(R)(p_1, p_2) \sqsubseteq I_Q(R)(q_1, q_2)$~\cite{Marussy20}.
+minden $\mathit{CL}$ osztályra, $p \in O_P$ objektumra és $q \in \mathit{ref}(p)$ objektumra 
+$I_P(\mathit{CL})(p) \sqsubseteq I_Q(\mathit{CL})(q)$, valamint minden $\mathit{REF}$ referenciára, $p_1, p_2 \in O_P$ 
+objektumokra és $q_1 \in \mathit{ref}(p_1)$, $q_2 \in \mathit{ref}(p_2)$ objektumokra 
+$I_P(\mathit{REF})(p_1, p_2) \sqsubseteq I_Q(\mathit{REF})(q_1, q_2)$.
 \end{definition}
 
 A finomítás tehát ismeretlen értékeket rögzít igaznak vagy hamisnak, a multiobjektumokat pedig csomópontokra bonthatja. 
 Egy parciális modell azoknak a konkrét, konzisztens példánymodelleknek a halmazát írja le, amelyek finomítással kaphatók belőle. 
-A futó példában a rendszer rögzített része (a \textit{t1} vonat, a fedélzeti rendszer, a komponensek és a portjaik) igaz értétkű
+A futó példában a rendszer rögzített része (a \textit{t1} vonat, a fedélzeti rendszer, a komponensek és a portjaik) igaz értékű 
 állításokkal rögzített, az aktuális esemény, az attribútumértékek és az üzenetek viszont ismeretlenek, ezekről a modellgenerálás dönt. Egy 
 tesztszcenárió tényei ezt a kezdeti parciális modellt finomítják.
 
@@ -196,16 +201,16 @@ tesztszcenárió tényei ezt a kezdeti parciális modellt finomítják.
 \label{sec:bg-predicates}
 %----------------------------------------------------------------------------
 
-A \emph{gráfpredikátum} a szignatúra atomjaiból ($C(v)$, $R(v_1, v_2)$) logikai műveletekkel és kvantorokkal felépített 
-elsőrendű formula~\cite{Varro18}. Egy $\varphi$ predikátum értéke a $P$ parciális modellen, a szabad változók $Z$ lekötése 
-mellett, egy $[\![\varphi]\!]^P_Z \in \mathbb{B}_4$ érték. Az atomok értékét $I_P$ adja, a műveleteket 
+A \emph{gráfpredikátum} a szignatúra atomjaiból ($\mathit{CL}(x)$, $\mathit{REF}(x_1, x_2)$) logikai műveletekkel és kvantorokkal 
+felépített elsőrendű formula~\cite{Varro18}. Egy $\psi$ predikátum értéke a $P$ parciális modellen, a szabad változók $Z$ lekötése 
+mellett, egy $[\![\psi]\!]^P_Z \in \mathbb{B}_4$ érték. Az atomok értékét $I_P$ adja, a műveleteket 
 \aref{tab:bg-four}.~táblázat szerint kell kiértékelni, a kvantorokat pedig az objektumokra (azok létezését is figyelembe véve) 
 vett diszjunkcióként, illetve konjunkcióként~\cite{Marussy20}. Konkrét modellen ez a kiértékelés a megszokott kétértékű 
 kiértékeléssel egyezik meg~\cite{Varro18}. A monotonitás (\aref{thm:bg-monotone}.~tétel) kiterjed a predikátumokra.
 
 \begin{theorem}[Közelítés~\cite{Varro18}]
 \label{thm:bg-approx}
-Ha $P \sqsubseteq Q$, és egy $\varphi$ gráfpredikátum értéke $P$-n $\mathsf{true}$ vagy $\mathsf{false}$, 
+Ha $P \sqsubseteq Q$, és egy $\psi$ gráfpredikátum értéke $P$-n $\mathsf{true}$ vagy $\mathsf{false}$, 
 akkor $Q$-n is ugyanez az érték, amennyiben $Q$ konzisztens.
 \end{theorem}
 
@@ -222,13 +227,13 @@ ki $\varepsilon$-t, ha
 M \models \forall \bar{x}\; \neg\beta_\varepsilon(\bar{x}). \label{eq:bg-error}
 \end{equation}
 
-\begin{definition}[Modellgenerálási feladat]
+\begin{definition}[Modellgenerálási feladat~\cite{Marussy20}]
 A modellgenerálási feladatot egy $P_0$ kezdeti parciális modell és egy $T$ elmélet (predikátumdefiníciók és hibapredikátumok halmaza) 
-határozza meg. Megoldásai $P_0$ azon konkrét, konzisztens finomításai, amelyek $T$ minden hibapredikátumát kielégítik:
+határozza meg. Megoldásai $P_0$ azon konkrét, konzisztens finomításai, amelyek $T$ minden hibapredikátumát kielégítik, vagyis
 \begin{equation*}
 \mathrm{Sol}(P_0, T) = \{ M \mid P_0 \sqsubseteq M,\ M \text{ konkrét és konzisztens},\ M \models T \}.
 \end{equation*}
-A feladat \emph{kielégíthetetlen}, ha $\mathrm{Sol}(P_0, T) = \emptyset$~\cite{Marussy20}.
+A feladat \emph{kielégíthetetlen}, ha $\mathrm{Sol}(P_0, T) = \emptyset$.
 \end{definition}
 
 A gráfmegoldó a megoldások terében keres, a kezdeti parciális modellt lépésenként finomítja, és a közelítési tétel alapján minden 
@@ -238,15 +243,15 @@ korlátozzák, így a megoldó vagy előállít egy megoldást, vagy kimutatja, 
 A definícióból két egyszerű következmény adódik, amelyekre később támaszkodunk. Ha a $T'$ elmélet a $T$-t csak új 
 predikátumdefiníciókkal és hibapredikátumokkal bővíti, akkor $T'$ minden megoldása (az új predikátumoktól eltekintve) $T$-nek is 
 megoldása, hiszen $T$ hibapredikátumai $T'$-ben is szerepelnek. Ha pedig a $P_1$ a $P_0$ finomítása, akkor a finomítás 
-tranzitivitása miatt $P_1$ minden megoldása $P_0$-nak is megoldása. Röviden:
+tranzitivitása miatt $P_1$ minden megoldása $P_0$-nak is megoldása. Tömören tehát
 
 \begin{equation}
 \mathrm{Sol}(P_0, T') \subseteq \mathrm{Sol}(P_0, T), \qquad P_0 \sqsubseteq P_1 \;\Longrightarrow\; 
 \mathrm{Sol}(P_1, T) \subseteq \mathrm{Sol}(P_0, T). \label{eq:bg-sol-mono}
 \end{equation}
 
-A kielégíthetetlenséggel logikai következményt is ki lehet fejezni. Egy $a$ tény (például $R(o_1, o_2)$ két megnevezett objektumra) 
-akkor \emph{szükségszerű}, ha minden megoldásban igaz. Jelölje $P_0^{\neg a}$ azt a parciális modellt, amelyet $P_0$-ból úgy 
+A kielégíthetetlenséggel logikai következményt is ki lehet fejezni. Egy $a$ tény (például $\mathit{REF}(o_1, o_2)$ két megnevezett 
+objektumra) akkor \emph{szükségszerű}, ha minden megoldásban igaz. Jelölje $P_0^{\neg a}$ azt a parciális modellt, amelyet $P_0$-ból úgy 
 kapunk, hogy $a$ értékét a $\mathsf{false}$ értékkel vonjuk össze. Ez $P_0$ finomítása, és megoldásai éppen azok a megoldások, 
 amelyekben $a$ nem teljesül, ezért
 \begin{equation}
@@ -288,25 +293,53 @@ software(t1, sys1).
 
 error missingArrivalEventBubble(Train t, Port p) <->
     trainEvent(t, e), 
-	Arrival(e), 
-	isTargetPort(p), 
-	!hasArrivalEvent(p).
+    Arrival(e), 
+    isTargetPort(p), 
+    !hasArrivalEvent(p).
 
 scope Arrival = 0..1.
 \end{lstlisting}
 
 A metamodellt a \texttt{class} deklarációk adják. A \texttt{contains} kulcsszó tartalmazási referenciát vezet be. A szögletes 
 zárójelben a multiplicitás áll, elhagyása esetén értéke $[0..1]$. Az \texttt{abstract} osztálynak pedig nem lehet közvetlen példánya. 
-A kezdeti parciális modellt állítások írják le, így az \texttt{R(a, b).} alak igaz, a \texttt{!R(a, b).} hamis, a \texttt{?R(a, b).} 
-ismeretlen értéket rögzít, az egymásnak ellentmondó állítások pedig $\mathsf{error}$ értéket eredményeznek~\cite{RefineryDocs}. 
+A kezdeti parciális modellt állítások írják le. A \texttt{trainEvent(t1, obj1).} alak igaz, a \texttt{!trainEvent(t1, obj1).} 
+hamis, a \texttt{?trainEvent(t1, obj1).} ismeretlen értéket rögzít, az egymásnak ellentmondó állítások pedig $\mathsf{error}$ 
+értéket eredményeznek~\cite{RefineryDocs}. 
 A \texttt{default} kulcsszóval alacsonyabb prioritású állítás adható, amelynek \texttt{*} argumentuma minden objektumra vonatkozik. 
-Minden nem absztrakt \texttt{C} osztályhoz tartozik egy \texttt{C::new} multiobjektum, amely az osztály lehetséges új példányait 
-képviseli; a \texttt{!exists(C::new)} állítás megtiltja, hogy a generált modellben új példány jelenjen meg. Az \texttt{atom} 
-deklaráció megnevezett csomópontokat vezet be, amelyekre a predikátumok törzsében konstansként lehet hivatkozni.
+Minden osztályhoz, amely nem absztrakt osztály, tartozik egy multiobjektum (például \texttt{Arrival::new}), amely az osztály lehetséges új 
+példányait képviseli. A \texttt{!exists(Train::new)} állítás így azt tiltja meg, hogy a generált modellben új vonat jelenjen meg. 
+Az \texttt{atom} deklaráció megnevezett csomópontokat vezet be, amelyekre a predikátumok törzsében konstansként lehet hivatkozni.
 
 A \texttt{pred} kulcsszó gráfpredikátumot, az \texttt{error} hibapredikátumot definiál. A predikátum törzse diszjunktív 
-normálformájú így a vesszővel elválasztott literálok konjunkciót, a pontosvesszővel elválasztott ágak diszjunkciót alkotnak. 
+normálformájú, a vesszővel elválasztott literálok konjunkciót, a pontosvesszővel elválasztott ágak diszjunkciót alkotnak. 
 A paraméterlistában nem szereplő változók egzisztenciálisan kvantáltak, a tagadott literálok saját változói pedig 
-univerzálisan~\cite{RefineryDocs}. Az \texttt{error} deklaráció egyenértékű azzal, mintha a predikátumot mindenhol hamisnak 
+univerzálisan~\cite{RefineryDocs} kvantáltak. Az \texttt{error} deklaráció egyenértékű azzal, mintha a predikátumot mindenhol hamisnak 
 állítanánk, ami éppen \eqref{eq:bg-error} feltételt írja elő. Végül a \texttt{scope} deklarációk az egyes típusok példányszámát 
 korlátozzák a generált modellben.
+
+
+%----------------------------------------------------------------------------
+\section{Kapcsolódó munkák}
+\label{sec:bg-related}
+%----------------------------------------------------------------------------
+
+A biztonságkritikus szoftverek tesztjeinek automatikus előállítása régóta kutatott terület, és a megoldások többsége a 
+követelmények formális modelljéből indul ki. A modellellenőrzők a tesztgenerálás bevett eszközei. A tesztelési célt olyan 
+tulajdonságként fogalmazzák meg, amelyet a modell megsért, így az ellenőrző által talált ellenpélda maga a 
+teszteset~\cite{Fraser09}. Ezt a módszert egy nagysebességű vasút vezérlő rendszerének biztonsági követelményeire is 
+alkalmazták~\cite{Yu09}, az ASSERT eszközlánc pedig formálisan rögzített követelményekből a DO-178C célkitűzéseinek megfelelő 
+teszteseteket és teszteljárásokat állít elő~\cite{Li19}. Más munkák a teszttervezés módszertanával foglalkoznak, például a 
+tesztesetek szabványokhoz igazított, strukturált tervezésével~\cite{Beer11}, vagy a biztonsági követelmények nyomon követésével 
+és a tesztek automatizálásával agilis fejlesztésben~\cite{Maqsood20}.
+
+A nagy nyelvi modellek tesztelési alkalmazásai főként egységtesztek, tesztorákulumok és tesztbemenetek előállítására, valamint 
+hibakeresésre és hibajavításra irányulnak~\cite{Wang24}. A TestPilot például JavaScript-függvényekhez generál egységteszteket, 
+és a sikertelen teszteket a hibaüzenettel együtt visszaadja a modellnek~\cite{Schafer24}. A gráfmegoldókat korábban elsősorban 
+modellezőeszközök teszteléséhez használták, amelyhez konzisztens és változatos tesztmodelleket állítottak 
+elő~\cite{Semerath18,Varro18}.
+
+A formális modellből induló megoldásokban a követelményeket szakértő formalizálja, az LLM-alapú megoldások pedig a generált 
+tesztet a program futtatásával ellenőrzik. Követelményszintű teszttervezéskor azonban futtatható implementáció még nincs. 
+A dolgozat megközelítésében a formalizálást és a teszteket az LLM javasolja, a gráfmegoldó pedig a rendszer modelljén 
+ellenőrzi őket, és minden tesztszcenárióhoz konkrét példánymodellt generál. Az LLM és a gráfmegoldó ilyen együttműködésével, 
+valamint a tesztstratégia lefedettségének négyértékű elemzésével az említett munkák egyike sem foglalkozik.

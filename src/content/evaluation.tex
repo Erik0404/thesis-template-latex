@@ -1,0 +1,288 @@
+%----------------------------------------------------------------------------
+\chapter{Kiértékelés}
+\label{chap:evaluation}
+%----------------------------------------------------------------------------
+
+Azt vizsgáljuk, mennyire megbízhatóan állítja elő a megközelítés a tesztstratégiát, és mit tesz hozzá az eredményhez a 
+két komponense. A teljes megközelítést ezért két alapmegoldással is összevetjük. Az elsőben az LLM önmagában tervez tesztstratégiát formalizálás nélkül. 
+A másodikban a Refinery LLM nélkül, a rendszerleírásból koordinálás nélkül generál 
+modelleket. A méréseket az alkalmazás kiértékelő keretrendszere végzi, amely a megközelítést és a két alapmegoldást ugyanazon 
+a követelménykészleten és ugyanazzal a lefedettségi paraméterrel futtatja.
+
+
+%----------------------------------------------------------------------------
+\section{Kísérleti környezet}
+\label{sec:eval-setup}
+%----------------------------------------------------------------------------
+
+\paragraph{Kutatási kérdések.} A kiértékelés három kérdésre keres választ.
+\begin{description}
+	\item[KK1.] Mennyire megbízhatóan és milyen költséggel állít elő a megközelítés a követelményt lefedő tesztstratégiát?
+	\item[KK2.] Milyen tesztstratégiát ad az LLM a rendszer modellje és az ellenőrzés nélkül, mennyire helyesek a tesztesetei, 
+	és milyen lefedettséget érnek el?
+	\item[KK3.] Milyen lefedettséget ér el a Refinery LLM nélkül, a rendszerleírásból generált modellekkel, és mikor lehet a 
+	generálást befejezni?
+\end{description}
+
+\paragraph{Követelmények.} A kiértékelés a futó példa vasúti rendszerének nyolc követelményén történik 
+(\aref{tab:eval-requirements}.~táblázat). Az első hat követelmény olyan viselkedést ír le, amelyet a rendszerkényszerek már 
+tartalmaznak, ezeknél a megközelítésnek a meglévő viselkedést kell helyesen formalizálnia és tesztelnie. A REQ\_07 és a 
+REQ\_08 új funkciót ír elő a fedélzeti számítógépek kijelzőmoduljai számára, amelyről a kezdeti parciális modell nem tartalmaz 
+predikátumokat. Ezekhez készült referencia-formalizálás is, amelyet az LLM nem lát, a mérésben viszont ez képviseli a 
+valódi rendszer viselkedését. A követelmények összetettségét a táblázat a referencia szerinti atomi feltételek, elvárt 
+kimenetek és elágazások számával jellemzi. Egy elágazás a követelmény egy önálló feltételes része, a REQ\_06 például 
+három ilyet tartalmaz.
+
+\begin{table}[!ht]
+	\footnotesize
+	\centering
+	\setlength{\tabcolsep}{4pt}
+	\begin{tabular}{l c c c l c >{\raggedright\arraybackslash}p{0.35\textwidth}}
+		\toprule
+		Követelmény & Feltétel & Elvárás & Elágazás & Viselkedés & Elemek & Tartalom \\
+		\midrule
+		REQ\_01 & 1 & 3 & 1 & meglévő & 7 & álló vonatnál \texttt{StandstillBubble} a célportokon \\
+		REQ\_02 & 2 & 1 & 1 & meglévő & 7 & érkezés nyitott ajtókkal, \texttt{ArrivalEvent} az utaskijelzőn \\
+		REQ\_03 & 2 & 1 & 1 & meglévő & 7 & indulás mozgó vonattal, \texttt{DepartureEvent} a vonatvezérlőn \\
+		REQ\_04 & 1 & 3 & 1 & meglévő & 7 & érkezéskor \texttt{ArrivalEvent} két porton, \texttt{DepartureEvent} nélkül \\
+		REQ\_05 & 2 & 5 & 1 & meglévő & 10 & indulás zárt ajtókkal, \texttt{DepartureEvent} minden célporton, tiltott üzenetek nélkül \\
+		REQ\_06 & 4 & 13 & 3 & meglévő & 22 & vészfékezés két lehetséges okkal, az ajtóállapot és az evakuálás a megállási ablaktól függ \\
+		REQ\_07 & 1 & 2 & 1 & új & 5 & érkezéskor \texttt{StandstillBubble} mindkét kijelzőmodulon \\
+		REQ\_08 & 3 & 3 & 2 & új & 7 & utasriasztásnál a megállási ablakon belül \texttt{EvacuationBubble} a kijelzőmodulokon, akadálynál nem \\
+		\bottomrule
+	\end{tabular}
+	\caption{A kiértékelés követelményei. A Feltétel, az Elvárás és az Elágazás oszlop a referencia szerinti atomi feltételek, 
+	elvárt kimenetek és feltételes részek száma, az Elemek oszlop a lefedettségi referencia elemeinek száma.}
+	\label{tab:eval-requirements}
+\end{table}
+
+\paragraph{Lefedettségi referencia.} \Aref{sec:impl-coverage}.~szakasz mutatói az LLM saját stratégiájához mérnek, ezért nem 
+mutatják meg, hogy maga a stratégia teljes-e. A kiértékeléshez minden követelményhez független referencia készült, 
+amely lefedettségi elemekből áll. Ezeket egy teljes tesztkészletnek ki kell próbálnia. Egy elem azt is megkötheti, hogy csak bizonyos típusú objektumot tartalmazó 
+példánymodellben számítson. A REQ\_04 egyik eleme például azt kéri, hogy a vonatvezérlő portjára ne érkezzen \texttt{DepartureEvent}, de csak érkezést tartalmazó 
+modellben, hiszen egy esemény nélküli modellben ez magától teljesülne. Az elemek együtt a feltételek teljesülését és nem teljesülését, valamint az elvárt kimenetek meglétét és 
+hiányát fedik le. Egy tesztkészlet akkor fed le egy elemet, ha a szcenárióiból generált példánymodellek valamelyikében az elem 
+teljesül, a lefedettség pedig a lefedett elemek aránya. Mivel az elemeket a Refinery által generált modelleken értékeljük, 
+a mérték azt mutatja, mit próbálnak ki a szcenáriók valójában a rendszerben, és nem azt, amit az LLM állít róluk. Új 
+viselkedésnél a modelleket a referencia-formalizálással kiegészített rendszerből generáljuk, így a kimeneteket a valódi 
+rendszer határozza meg. A kézzel írt tesztkészletek követelményenként két vagy három szcenárióval minden elemet 
+lefednek, az elemek tehát elérhetők.
+
+\paragraph{A formalizálás ellenőrzése.} Új viselkedésnél azt is mérjük, hogy az LLM kényszerei egyenértékűek-e a rejtett 
+referenciával. A kézzel írt tesztkészletek minden bemeneti helyzetében és a követelmény minden kimeneti tényére a Refinery 
+eldönti, hogy a tény lehet-e igaz, illetve lehet-e hamis, egyszer az LLM kényszereivel, egyszer a referenciával. A két 
+formalizálás akkor egyenértékű, ha minden kérdésre ugyanaz a válasz. Minden válasz formális döntés, nem mintavétel.
+
+\paragraph{Beállítások.} A nyelvi modell a \texttt{deepseek/deepseek-v4.1-flash}, amelyet az OpenRouter szolgáltatáson 
+keresztül, 1-es hőmérséklettel hívunk. Követelményenként öt független futás történik, futásonként legfeljebb három 
+kísérlettel. A Refinery szcenárióként legfeljebb tíz modellt generál 30 másodperces időkorláttal. A Refinery futásidejét és 
+az alapmegoldásokat ugyanazon a számítógépen mértük. Az eredeti mérés a Refinery futásidejét nem rögzítette, ezt a naplózott 
+LLM-válaszok visszajátszásával mértük, amely mind a 40 futásban az eredetivel azonos eredményt adott.
+
+\paragraph{Alapmegoldások.} A kiértékelő keretrendszer két további üzemmódja az alapmegoldásokat méri.
+\begin{itemize}
+	\item A \emph{csak LLM} alapmegoldásban a nyelvi modell csak a követelményt és egy rövid utasítást kap, a kezdeti parciális 
+	modellt nem, és visszacsatolás sincs. A válasz a megközelítéssel azonos szerkezetű stratégia (feltételek, elvárások és 
+	szabályok), valamint tesztesetek listája. Minden teszteset azonosítók listájaként adja meg a bemeneti helyzetet, és felsorolja 
+	az elvárt kimeneteket, vagyis hogy melyik port milyen üzenetet kap meg, illetve nem kap meg. A keretrendszer a helyzetet 
+	Refinery-tényekké fordítja. Minden megnevezett esemény- és attribútumosztályból egy új objektum lesz, az eseményt pedig a 
+	\textit{t1} vonathoz kötjük. Ha a helyzet nem nevez meg eseményt, de a megnevezett attribútumértékeket csak egyféle esemény 
+	tartalmazhatja, az eseményt is felvesszük, a többi kapcsolatot pedig a Refinery egészíti ki. A fel nem ismert és a tagadott 
+azonosítókat a leképezés figyelmen kívül hagyja, és ha egyetlen ismert osztály sem marad, a teszteset nem leképezhető. Ez a leképezés az esettanulmányhoz 
+	készült, és csak a mérést szolgálja. Ezután minden tesztesetnél megvizsgáljuk, hogy a helyzet megvalósítható-e a valódi rendszerben, 
+	vagyis van-e hozzá példánymodell, és hogy az elvárt kimenetek szükségszerűek-e az adott helyzetben. Egy elvárt kimenet akkor 
+	helyes, ha az ellenkezője a valódi rendszerben az adott helyzetben nem állhat elő \eqref{eq:bg-necessary}. Végül a 
+	megvalósítható tesztesetek modelljein ugyanazzal a referenciával mérjük a lefedettséget, mint a megközelítésnél.
+	\item A \emph{csak Refinery} alapmegoldásban a gráfmegoldó szcenárió nélkül, közvetlenül a kezdeti parciális modellből 
+	generál példánymodelleket. Minden modellt új generátor állít elő a véletlenszám-generátor más-más kezdőértékével, modellenként 60 másodperces 
+	időkorláttal, és a referencia lefedettségét a modellek számának függvényében mérjük. Új viselkedésnél a generálás a 
+	referencia-formalizálással kiegészített rendszerből indul. Ez az alapmegoldásnak kedvez, hiszen LLM nélkül az új 
+	követelményt senki sem formalizálná.
+\end{itemize}
+
+
+%----------------------------------------------------------------------------
+\section{Eredmények}
+\label{sec:eval-results}
+%----------------------------------------------------------------------------
+
+\Aref{fig:eval-coverage}.~ábra a három megoldás lefedettségét mutatja követelményenként. A megközelítés minden futása 
+lefedte a referencia összes elemét, a két alapmegoldás viszont csak a követelmények egy részénél ért el teljes lefedettséget. 
+Az eredményeket a következőkben kutatási kérdésenként részletezzük.
+
+\begin{figure}[!ht]
+	\centering
+	\includegraphics[width=\textwidth]{figures/eval-coverage.pdf}
+	\caption{A referencia lefedettsége követelményenként. A csak LLM alapmegoldásnál a pontok az egyes futásokat jelölik, a csak 
+	Refinery alapmegoldás oszlopa a 30 generálás után elért lefedettséget mutatja.}
+	\label{fig:eval-coverage}
+\end{figure}
+
+\subsection{A megközelítés megbízhatósága és költsége (KK1)}
+\label{sec:eval-rq1}
+
+Mind a 40 futás elfogadott tesztstratégiával zárult, és minden elfogadott tesztkészlet lefedte a referencia összes elemét. 
+\Aref{fig:eval-approach}.~ábra azt mutatja, hányadik kísérletre fogadta el a Refinery a választ, és hány szcenárióból állt 
+a tesztkészlet. A futások 85\%-ában (34/40) már az első válasz elfogadott volt, a többinél egy vagy két javítási kör elég 
+volt, így egy futás átlagosan 1,175 LLM-hívást igényelt. A hét elutasított válasz közül négy szintaktikailag helyes volt, de 
+ellentmondott a rendszer modelljének, ezeket formai ellenőrzés nem szűrte volna ki. Az új viselkedést leíró REQ\_07 és 
+REQ\_08 mind a tíz formalizálása egyenértékű volt a rejtett referenciával.
+
+\begin{figure}[!ht]
+	\centering
+	\begin{subfigure}[t]{0.49\textwidth}
+		\centering
+		\includegraphics[width=\textwidth]{figures/eval-attempts.pdf}
+		\caption{Az elfogadott futások aránya aszerint, hányadik kísérletre fogadta el a Refinery a választ.}
+		\label{fig:eval-attempts}
+	\end{subfigure}\hfill
+	\begin{subfigure}[t]{0.49\textwidth}
+		\centering
+		\includegraphics[width=\textwidth]{figures/eval-scenarios.pdf}
+		\caption{A szcenáriók száma. Az oszlop az öt futás átlaga, a pontok az egyes futások.}
+		\label{fig:eval-scenarios}
+	\end{subfigure}
+	\caption{A megközelítés futásai követelményenként.}
+	\label{fig:eval-approach}
+\end{figure}
+
+A tesztkészletek átlagosan 3,6 szcenárióból álltak, a kézzel írt minimális készletek viszont átlagosan 2,25-ből, az LLM 
+tehát a szükségesnél valamivel több szcenáriót tervezett. A legtöbb szcenárió a REQ\_06-hoz és a REQ\_08-hoz készült, 
+amelyek a vészfékezés okait és a megállási ablakot is kombinálják.
+
+\Aref{fig:eval-time}.~ábra a futások idejét a csak LLM alapmegoldáséval veti össze. A megközelítés egy futása átlagosan 86 
+másodpercig tartott (medián 66), amelynek 84\%-át az LLM-hívások teszik ki, a Refinery-ellenőrzés átlagosan csak 14 
+másodperc. Egy futás átlagosan 0,77 centbe került, a teljes, 40 futásos mérés pedig 0,31 dollárba.
+
+\begin{figure}[!ht]
+	\centering
+	\includegraphics[width=\textwidth]{figures/eval-time.pdf}
+	\caption{A futások ideje követelményenként. A megközelítésnél egy futás teljes ideje szerepel, az összes LLM-hívással és 
+	a Refinery-ellenőrzéssel együtt, a csak LLM alapmegoldásnál az egyetlen hívás ideje. A dobozok a kvartiliseket, a 
+	vízszintes vonal a mediánt jelöli.}
+	\label{fig:eval-time}
+\end{figure}
+
+A mérés egy gyors, olcsó modellváltozattal készült. Mivel már ez is minden futásban elfogadott, teljes lefedettségű 
+stratégiát adott, és a hibáit egy-két javítási kör kijavította, erősebb modellektől legalább hasonló eredmény várható, 
+legfeljebb kevesebb javítási körrel és nagyobb költséggel. A rendszerről szükséges tudást ugyanis a kezdeti parciális 
+modell adja meg a promptban és az ellenőrzésben, ezt nem a nyelvi modellnek kell ismernie. Az ellenőrzés közben olcsó is, 
+egy futás idejének csak hatodát teszi ki, mégis kiszűrte azokat a válaszokat, amelyek szintaktikailag helyesek voltak, de 
+ellentmondtak a rendszer modelljének.
+
+
+
+\subsection{Az LLM önmagában (KK2)}
+\label{sec:eval-rq2}
+
+A csak LLM alapmegoldás 40 válaszából 39 volt értelmezhető, ezek összesen 161 tesztesetet tartalmaztak. 
+\Aref{fig:eval-plain}.~ábra követelményenként mutatja a tesztesetek és az elvárt kimenetek ellenőrzésének eredményét. 
+A tesztesetek 70\%-a írt le a valódi rendszerben megvalósítható helyzetet, 11\%-uk a rendszerben elő nem forduló helyzetet 
+tesztelt, például zárt ajtós érkezést vagy nyitott ajtós indulást, 19\%-uk helyzete pedig nem volt leképezhető a rendszer 
+fogalmaira. A REQ\_04 egyetlen tesztesete sem volt leképezhető, mert az LLM az érkezést mindig az \texttt{ArrivalEvent} 
+névvel jelölte, amely a rendszerben a kimeneti üzenet neve.
+
+\begin{figure}[!ht]
+	\centering
+	\begin{subfigure}[t]{0.49\textwidth}
+		\centering
+		\includegraphics[width=\textwidth]{figures/eval-plain-cases.pdf}
+		\caption{A tesztesetek helyzete.}
+		\label{fig:eval-plain-cases}
+	\end{subfigure}\hfill
+	\begin{subfigure}[t]{0.49\textwidth}
+		\centering
+		\includegraphics[width=\textwidth]{figures/eval-plain-outputs.pdf}
+		\caption{A megvalósítható tesztesetek elvárt kimenetei.}
+		\label{fig:eval-plain-outputs}
+	\end{subfigure}
+	\caption{A csak LLM alapmegoldás tesztjeinek ellenőrzése követelményenként. Az oszlopok fölötti szám az öt futás 
+	teszteseteinek, illetve elvárt kimeneteinek száma.}
+	\label{fig:eval-plain}
+\end{figure}
+
+A megvalósítható tesztesetek ellenőrizhető elvárt kimeneteinek 90\%-a volt helyes, az arányba az időkorláton túli és a nem 
+létező portra vagy üzenetre hivatkozó kimenetek nem számítanak bele. A 38 hibás elvárás mind negatív volt, vagyis 
+azt állította, hogy egy üzenet elmarad, holott a rendszer egyéb szabályai szerint megérkezhet. Az LLM közben a saját 
+stratégiáját szinte teljesnek látta, a saját feltételeire és szabályaira vett feltétel/döntés lefedettség átlagosan 99\% 
+volt, a hibák tehát a saját felbontásából nem látszanak.
+
+A lefedettség átlagosan 73\% volt, és a 40 futásból csak 18 ért el teljes lefedettséget (\aref{fig:eval-coverage}.~ábra). 
+A REQ\_05, a REQ\_06 és a REQ\_08 esetén az alapmegoldás is legalább 93\%-os lefedettséget ért el, mert a követelmény 
+szövege minden szükséges fogalmat megnevez. \Aref{fig:eval-categories}.~ábra szerint az LLM a feltételek teljesülését és az 
+elvárt kimeneteket jól lefedte (92, illetve 87\%), a feltételek nem teljesülését és a tiltott kimeneteket viszont csak 53, 
+illetve 63\%-ban. A negatív esetekhez ugyanis tudni kell, milyen más helyzetek fordulhatnak elő a rendszerben, és ott milyen 
+kimenetek keletkeznek. Ezek a hibák a hiányzó rendszerismeretből fakadnak, így erősebb modellel is legfeljebb részben 
+tűnnének el. Kimutatni csak a rendszer modelljén végzett ellenőrzéssel lehet őket.
+
+\begin{figure}[!ht]
+	\centering
+	\includegraphics[width=0.8\textwidth]{figures/eval-categories.pdf}
+	\caption{A lefedett referenciaelemek aránya elemkategóriánként, az összes követelményre és futásra összesítve.}
+	\label{fig:eval-categories}
+\end{figure}
+
+Egy hívás átlagosan 28 másodpercig tartott, és 0,37 centbe került, nagyjából feleannyiba, mint a megközelítés egy futása 
+(\aref{fig:eval-time}.~ábra). A tesztek utólagos ellenőrzése viszont a 40 futásra közel öt órát vett igénybe, mert minden 
+elvárt kimenet helyességét külön kielégíthetetlenség-vizsgálat dönti el.
+
+
+\subsection{A Refinery önmagában (KK3)}
+\label{sec:eval-rq3}
+
+\Aref{fig:eval-solver}.~ábra a csak Refinery alapmegoldás lefedettségét mutatja a generálással töltött idő függvényében. A 
+REQ\_01--REQ\_06 követelményekhez ugyanaz a rendszerleírás tartozik, ezért ezeket ugyanazon a modellsorozaton értékeltük. 
+Szcenárió nélkül a generálás lassú, a 90 generálásnak csak 19\%-a adott modellt 60 másodpercen belül, így egy elkészült 
+modell átlagosan 4,6 percbe került. A megközelítésben ugyanez a generálás a szcenáriók tényeivel együtt fut, és 
+futásonként átlagosan 23,7 modellt ad, miközben a teljes ellenőrzés 14 másodpercig tart, mert a tények a keresést a 
+rendszer releváns részére szűkítik.
+
+\begin{figure}[!ht]
+	\centering
+	\includegraphics[width=\textwidth]{figures/eval-solver.pdf}
+	\caption{A csak Refinery alapmegoldás lefedettsége a generálással töltött idő függvényében. A REQ\_01--REQ\_06 görbéi 
+	ugyanabból a modellsorozatból származnak. A csillag a megközelítés egy futásának átlagos idejét jelöli, amely minden 
+	követelménynél teljes lefedettséget ért el.}
+	\label{fig:eval-solver}
+\end{figure}
+
+Az első öt követelménynél két modell, vagyis nagyjából öt perc generálás elég volt a teljes lefedettséghez, mert a meglévő 
+viselkedést a rendszerkényszerek minden modellben kikényszerítik. A REQ\_06 lefedettsége viszont 25 perc után is 9\% 
+maradt, a REQ\_07-é 27 perc után 40\%, a REQ\_08-é pedig 0\%. A véletlen modellek között ugyanis nem volt vészfékezés, és 
+a REQ\_07 modelljei között érkezés sem. \Aref{fig:eval-categories}.~ábra szerint ezért a csak Refinery alapmegoldás a csak 
+LLM alapmegoldással ellentétben a feltételek nem teljesülését fedte le jobban, hiszen a véletlen modellek többségében a 
+követelmény feltétele nem teljesül. A véletlen generálás tehát a gyakori helyzeteket gyorsan előállítja, a ritkábbakat 
+viszont nem.
+
+A csak Refinery alapmegoldás legfontosabb hiánya azonban a kilépési kritérium. A lefedettség itt csak a referencia miatt 
+mérhető, a gyakorlatban viszont éppen ez hiányzik, a megoldó pedig nem tudja, melyik modell próbál ki új esetet. A 
+generálást így csak előre rögzített modellszám vagy időkeret után lehet abbahagyni, ami a lefedettséget nem garantálja. A 
+megközelítésben a kilépési kritériumot a tesztstratégia adja (\aref{sec:impl-coverage}.~szakasz), amelyet a mérésben 
+átlagosan 3,6 szcenárió teljesített.
+
+A két alapmegoldás együtt azt mutatja, hogy a megközelítés két komponense kiegészíti egymást. Az LLM tudja, mit kell 
+tesztelni, a gráfmegoldó pedig azt, mi lehetséges a rendszerben. Az LLM önmagában a negatív eseteket fedte le hiányosan, 
+a véletlen generálás pedig a ritka helyzeteket, a megközelítés viszont minden futásban teljes lefedettséget ért el.
+
+
+
+
+%----------------------------------------------------------------------------
+\section{Az eredmények érvényessége}
+\label{sec:eval-threats}
+%----------------------------------------------------------------------------
+
+Az eredmények általánosíthatóságát több tényező korlátozza. A kiértékelés egyetlen nyelvi modellel és egyetlen beállítással 
+történt. Erősebb modellektől legalább hasonló eredmény várható (\aref{sec:eval-rq1}.~szakasz), más modellcsaládok 
+viselkedése azonban eltérhet. A keretrendszer a modell nevét paraméterként kapja, így a mérés más modellekkel 
+is megismételhető. A referencia elemei főként azt vizsgálják, hogy a tesztkészlet kipróbálja-e a feltételek mindkét értékét és a kimenetek meglétét és 
+hiányát. \Aref{sec:eval-rq3}.~szakasz eredménye szerint az egyszerűbb követelményeknél ezt néhány tetszőleges modell is teljesíti, a 
+100\%-os lefedettség tehát ezeknél nem erős állítás. A csak LLM alapmegoldás tesztjeit egy esettanulmány-specifikus leképezés 
+fordítja tényekké, amely egy szabadabban megfogalmazott helyzetet a szándékolttól eltérően is értelmezhet. Az eredménye a rövid 
+utasítástól is függ. Egy részletesebb prompt, például a rendszer fogalmainak felsorolása javíthatna rajta, ez azonban már a 
+metamodell egy részének átadását jelentené. Az LLM válaszideje pedig a szolgáltató terhelésétől is függ.
+
+A megközelítésnek a mérésen túli korlátai is vannak. A példánymodellek csak lehetséges viselkedést mutatnak, egy elvárt 
+kimenet szükségszerűségét a riport nem igazolja, a lefedettség-elemzés pedig a feltétel/döntés lefedettséget méri, a 
+DO-178C legszigorúbb szintjén előírt MC/DC-t nem. A szcenáriók csak a metamodell fogalmaival írhatók le, a kiértékelés 
+követelményei pedig a rendszer elnevezéseit használják.

@@ -1,0 +1,61 @@
+%----------------------------------------------------------------------------
+\chapter{Összefoglalás és továbbfejlesztési lehetőségek}
+\label{chap:conclusion}
+%----------------------------------------------------------------------------
+
+A dolgozatban egy olyan megközelítés került kidolgozásra, amely egy nagy nyelvi modell és a Refinery gráfmegoldó együttműködésével 
+természetes nyelvű követelményekből tesztstratégiát állít elő. Az LLM a követelményt formalizálja, feltételekre, elvárásokra és 
+szabályokra bontja, és tesztszcenáriókat tervez hozzá. A Refinery ezt a rendszer kezdeti parciális modelljén ellenőrzi, a 
+hibákat visszajuttatja az LLM-hez, az elfogadott szcenáriókhoz pedig példánymodelleket generál, a lefedettség-elemzés végül 
+négyértékű logikában dönti el, mit próbálnak ki a szcenáriók. A döntések a parciális modellek elméletére épülnek, ez adja 
+a megközelítés formális garanciáit. Egy vasúti esettanulmány nyolc követelményén minden futás elfogadott, teljes 
+lefedettségű tesztstratégiát adott. Egyik alapmegoldás sem ért el minden követelménynél teljes lefedettséget.
+
+A feladatkiírás pontjait a következőképpen teljesítettem.
+\begin{itemize}
+	\item Megismertem és bemutattam az irodalomban ismert technikákat a modellalapú tesztelés és a nagy nyelvi modellek 
+	kombinálására. A követelményalapú tesztelés, a nagy nyelvi modellek, a parciális modellek és a Refinery alapjait 
+	\aref{chap:background}.~fejezet mutatja be, a kapcsolódó munkákat \aref{sec:bg-related}.~szakasz tekinti át.
+	\item Megterveztem egy új megközelítést, amely biztonságkritikus rendszerekben formális garanciák mellett állít elő 
+	tesztstratégia-javaslatokat. Felépítését \aref{chap:overview}.~fejezet ismerteti a futó példán keresztül, formális 
+	garanciáit, vagyis az ellenőrzés és a lefedettség-elemzés helyességét pedig \aref{sec:impl-model}., 
+	\aref{sec:impl-validation}. és \aref{sec:impl-coverage}.~szakasz indokolja.
+	\item Megvalósítottam a megtervezett megoldást a Refinery keretrendszerre építve. A megvalósítást 
+	\aref{chap:implementation}.~fejezet írja le, a követelmény formalizálásától és a válasz előállításától 
+	(\aref{sec:impl-formalization}. és \aref{sec:impl-prompt}.~szakasz) a Refinery-alapú ellenőrzésen és visszacsatoláson át 
+	(\aref{sec:impl-validation}. és \aref{sec:impl-feedback}.~szakasz) a lefedettség-elemzésig (\aref{sec:impl-coverage}.~szakasz).
+	\item Egy vasúti esettanulmány segítségével kiértékeltem a megvalósított megoldás alkalmazhatóságát és teljesítményét 
+	(\aref{chap:evaluation}.~fejezet), és megvizsgáltam a továbbfejlesztési lehetőségeket (\aref{sec:conclusion-future}.~szakasz).
+\end{itemize}
+
+
+
+%----------------------------------------------------------------------------
+\section{Továbbfejlesztési lehetőségek}
+\label{sec:conclusion-future}
+%----------------------------------------------------------------------------
+
+\paragraph{Kipróbálás valós rendszeren.} A kiértékelés egy erre a célra készült, kis esettanulmányon történt. A következő 
+lépés egy valós ipari rendszer követelményein és modelljén való kipróbálás lenne, ahol a követelmények száma és a 
+metamodell mérete is jóval nagyobb. Ekkor az is mérhetővé válna, hogy a tesztstratégiából levezetett tesztek a valódi 
+implementáción is megtalálják-e a hibákat, és mennyi munkát takarítanak meg a mérnököknek.
+
+\paragraph{Több nyelvi modell összevetése.} A mérést érdemes volna különböző méretű és gyártójú nyelvi modellekkel, köztük 
+helyben futtatható nyílt modellekkel is megismételni, és összevetni az elfogadási arányt, a javítási körök számát, a 
+lefedettséget és a költséget. A kiértékelő keretrendszer a modell nevét paraméterként kapja, így ehhez nem kell módosítani. 
+Az összevetés megmutatná, mennyire függ az eredmény a modelltől, és mikor elég egy kisebb, olcsóbb modell. A helyben futó 
+modellek a bizalmas követelmények miatt az ipari alkalmazásnál is fontosak lehetnek.
+
+\paragraph{Természetesebb megfogalmazású követelmények.} A kiértékelés követelményei a rendszer elnevezéseit használják, 
+például a \texttt{ZeroSpeed} vagy az \texttt{ArrivalEvent} azonosítót. A valódi követelménydokumentumok ehelyett köznyelvi 
+kifejezésekkel élnek, például \emph{ha a vonat áll}. Érdemes volna megvizsgálni, hogyan változik az eredmény, ha az LLM-nek 
+magának kell a követelmény fogalmait a metamodell elemeihez kötnie. Ezt a hozzárendelést a riportban is meg kellene 
+mutatni, hogy a mérnök ellenőrizhesse.
+
+\paragraph{További irányok.} Az elvárt kimenetek szükségszerűségét kielégíthetetlenség-vizsgálattal igazolni lehetne 
+\eqref{eq:bg-necessary}, ahogy a kiértékelés a csak LLM alapmegoldás tesztjeinél már most teszi, így a riport bizonyítottan 
+helyes tesztorákulumot adna. A négyértékű kiértékelés az MC/DC mérésére is alkalmas, a hiányzó szcenáriópárokat pedig az 
+LLM-től célzottan lehetne kérni. Több követelmény együttes betöltésével a Refinery a követelmények közötti ellentmondásokat 
+is kimutathatná.
+
+

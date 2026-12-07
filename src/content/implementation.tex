@@ -3,7 +3,10 @@
 \label{chap:implementation}
 %----------------------------------------------------------------------------
 
-A megközelítés által kezelt tesztstratégia, szcenáriók és kényszerek \aref{chap:background}.~fejezet fogalmaival formálisan is megfogalmazhatók. Ez a formalizmus adja az ellenőrzés döntéseinek és a lefedettség-elemzésnek az alapját, és megmutatja, mely döntések maradnak megbízhatók akkor is, ha az LLM válasza hibás. A megvalósítás két részből áll: a \emph{kiszolgáló} összeállítja a promptot és hívja a nyelvi modellt, a \emph{vezérlő} pedig az ellenőrzést, a visszacsatolást és a lefedettség-elemzést végzi.
+A megközelítés által kezelt tesztstratégia, szcenáriók és kényszerek \aref{chap:background}.~fejezet fogalmaival formálisan is megfogalmazhatók. Ez a formalizmus 
+adja az ellenőrzés döntéseinek és a lefedettség-elemzésnek az alapját, és megmutatja, mely döntések maradnak megbízhatók akkor is, ha az LLM válasza hibás. 
+A megvalósítás két részből áll. A \emph{kiszolgáló} összeállítja a promptot és hívja a nyelvi modellt, a \emph{vezérlő} pedig az ellenőrzést, a visszacsatolást és a 
+lefedettség-elemzést végzi.
 
 
 %----------------------------------------------------------------------------
@@ -12,11 +15,16 @@ A megközelítés által kezelt tesztstratégia, szcenáriók és kényszerek \a
 %----------------------------------------------------------------------------
 
 \begin{definition}[Tesztstratégia]
-Egy követelményhez tartozó tesztstratégia az $\mathcal{S} = (C, E, R)$ hármas, ahol $C$ a feltételek, $E$ az elvárások, $R$ pedig a szabályok véges halmaza. Egy $r \in R$ szabály $r = (\varphi_r, E_r)$ alakú, ahol $\varphi_r$ a $C$ elemei feletti ítéletlogikai formula, $E_r \subseteq E$ pedig azoknak az elvárásoknak a halmaza, amelyeknek teljesülniük kell, ha $\varphi_r$ igaz.
+Egy követelményhez tartozó tesztstratégia az $\mathcal{S} = (C, E, R)$ hármas, ahol $C$ a feltételek, $E$ az elvárások, $R$ pedig a szabályok véges halmaza. 
+Egy $r \in R$ szabály $r = (\varphi_r, E_r)$ alakú, ahol $\varphi_r$ a $C$ elemei feletti ítéletlogikai formula, $E_r \subseteq E$ pedig azoknak az elvárásoknak a 
+halmaza, amelyeknek teljesülniük kell, ha $\varphi_r$ igaz.
 \end{definition}
 
 \begin{definition}[Szcenárió]
-Egy szcenárió az $s = (F_s, v_s)$ pár, ahol $F_s$ a metamodell fogalmai feletti tények (alapatomok) véges halmaza, amely új objektumokat is bevezethet, a $v_s \colon C \to \mathbb{B}_4$ hozzárendelés pedig a szcenárió feltételjelöléseiből adódik: a $c$ jelölés $\mathsf{true}$, a $!c$ jelölés $\mathsf{false}$ értéket ad, és $v_s(c)$ a $c$-re vonatkozó jelölések értékeinek információs összevonása, jelölés hiányában $\mathsf{unknown}$. Az $s$ jelölése \emph{konzisztens}, ha $v_s$ sehol sem veszi fel az $\mathsf{error}$ értéket, és $s$ \emph{negatív eset}, ha van olyan $c \in C$, amelyre $v_s(c) = \mathsf{false}$.
+Egy szcenárió az $s = (F_s, v_s)$ pár, ahol $F_s$ a metamodell fogalmai feletti tények (alapatomok) véges halmaza, amely új objektumokat is bevezethet, 
+a $v_s \colon C \to \mathbb{B}_4$ hozzárendelés pedig a szcenárió feltételjelöléseiből adódik. A $c$ jelölés $\mathsf{true}$, a $!c$ jelölés $\mathsf{false}$ értéket 
+ad, és $v_s(c)$ a $c$-re vonatkozó jelölések értékeinek információs összevonása, jelölés hiányában $\mathsf{unknown}$. Az $s$ jelölése \emph{konzisztens}, ha $v_s$ 
+sehol sem veszi fel az $\mathsf{error}$ értéket, és $s$ \emph{negatív eset}, ha van olyan $c \in C$, amelyre $v_s(c) = \mathsf{false}$.
 \end{definition}
 
 A futó példában $C = \{\mathrm{C1}, \mathrm{C2}\}$, $E = \{\mathrm{E1}\}$ és $R = \{(\mathrm{C1} \land \mathrm{C2},\ \{\mathrm{E1}\})\}$, a TS1 szcenárió pedig
@@ -25,7 +33,9 @@ F_{\mathrm{TS1}} &= \{\mathit{Arrival}(\mathit{obj1}),\ \mathit{trainEvent}(\mat
 v_{\mathrm{TS1}} &= \{\mathrm{C1} \mapsto \mathsf{true},\ \mathrm{C2} \mapsto \mathsf{true}\}.
 \end{align*}
 
-A nyomon követhetőséget egy $\sigma \colon C \cup E \to \mathrm{Sub}(q)$ leképezés adja, amely minden feltételhez és elváráshoz a $q$ követelményszöveg azon részletét rendeli, amelyből származik. A szabályok $C$ és $E$ elemeire, a szcenáriók $v_s$-en keresztül $C$ elemeire hivatkoznak, így a válasz minden eleme $\sigma$-n keresztül visszavezethető $q$-ra.
+A nyomon követhetőséget egy $\sigma \colon C \cup E \to \mathrm{Sub}(q)$ leképezés adja, amely minden feltételhez és elváráshoz a $q$ követelményszöveg azon 
+részletét rendeli, amelyből származik. A szabályok $C$ és $E$ elemeire, a szcenáriók $v_s$-en keresztül $C$ elemeire hivatkoznak, így a válasz minden eleme $\sigma$-n 
+keresztül visszavezethető $q$-ra.
 
 
 %----------------------------------------------------------------------------
@@ -33,7 +43,10 @@ A nyomon követhetőséget egy $\sigma \colon C \cup E \to \mathrm{Sub}(q)$ lek�
 \label{sec:impl-formalization}
 %----------------------------------------------------------------------------
 
-A kényszerek $\Gamma = D \cup \mathcal{E}_\Gamma$ alakúak, ahol $D$ új gráfpredikátumok definícióit, $\mathcal{E}_\Gamma$ új hibapredikátumokat tartalmaz. Egy szabály egy elvárását olyan hibapredikátum formalizálja, amelynek törzse a feltételeket leíró minta és az elvárást leíró minta tagadásának konjunkciója: a hibapredikátumok \eqref{eq:bg-error} szerinti szemantikája miatt ahol a feltételek mintája illeszkedik, ott az elvárásénak is illeszkednie kell. A futó példa kényszerei (\aref{lst:impl-constraints}.~lista) a következők:
+A kényszerek $\Gamma = \mathit{Def} \cup \mathit{Err}_\Gamma$ alakúak, ahol $\mathit{Def}$ új gráfpredikátumok definícióit, $\mathit{Err}_\Gamma$ új hibapredikátumokat 
+tartalmaz. Egy szabály egy elvárását olyan hibapredikátum formalizálja, amelynek törzse a feltételeket leíró minta és az elvárást leíró minta tagadásának konjunkciója. 
+A hibapredikátumok \eqref{eq:bg-error} szerinti szemantikája miatt így ahol a feltételek mintája illeszkedik, ott az elvárásénak is illeszkednie kell. A futó példa 
+kényszerei (\aref{lst:impl-constraints}.~lista) formálisan a következő alakúak.
 \begin{align}
 \alpha(t) &\equiv \exists e\, \exists d\;\; \mathit{trainEvent}(t,e) \land \mathit{Arrival}(e) \land \mathit{arrDoors}(e,d) \land \mathit{DoorsOpen}(d), \label{eq:impl-alpha}\\
 \varepsilon(t,p) &\equiv \alpha(t) \land \mathit{isTargetPassengerDisplay}(p) \land \neg\, \mathit{hasArrivalEvent}(p), \label{eq:impl-eps}
@@ -45,19 +58,25 @@ ahol $\alpha$ a C1 és a C2 feltétel együttes teljesülését írja le, az $\m
 ami az R1 szabály elsőrendű megfelelője.
 
 \begin{lstlisting}[language=refinery,float=ht,caption={A futó példa kényszerei Refinery-szintaxisban.},label=lst:impl-constraints]
-pred gen_arrivalWithOpenDoors(Train t) <->
-    trainEvent(t, e), Arrival(e), arrDoors(e, d), DoorsOpen(d).
+pred gen_arrivalWithOpenDoors(Train t) <-> 
+    trainEvent(t, e), 
+    Arrival(e), 
+    arrDoors(e, d), 
+    DoorsOpen(d).
 
-error gen_passengerDisplayMissingArrivalEvent(Train t, Port p) <->
-    gen_arrivalWithOpenDoors(t), isTargetPassengerDisplay(p),
+error gen_passengerDisplayMissingArrivalEvent(Train t, Port p) <-> 
+    gen_arrivalWithOpenDoors(t), 
+    isTargetPassengerDisplay(p),
     !hasArrivalEvent(p).
 \end{lstlisting}
 
-A bemenetek \aref{sec:bg-predicates}.~szakasz szerinti modellgenerálási feladatokat határoznak meg. Jelölje $P_0$ a rendszer kezdeti parciális modelljét, $T_{\mathrm{str}}$ a metamodell szerkezeti kényszereiből és a rendszerleírás predikátumdefinícióiból álló elméletet, $\mathcal{E}_{\mathrm{sys}}$ a rendszerkényszerek hibapredikátumait, továbbá legyen $T_{\mathrm{sys}} = T_{\mathrm{str}} \cup \mathcal{E}_{\mathrm{sys}}$ és $T_\Gamma = T_{\mathrm{sys}} \cup \Gamma$. Az $s$ szcenárió tényei $P_0$-t a $P_s$ parciális modellé finomítják. Ha $\Gamma$ csak definíciókat és hibapredikátumokat tartalmaz, akkor \eqref{eq:bg-sol-mono} szerint
+A bemenetek \aref{sec:bg-predicates}.~szakasz szerinti modellgenerálási feladatokat határoznak meg. Jelölje $P_0$ a rendszer kezdeti parciális modelljét, $T_{\mathrm{str}}$ a metamodell szerkezeti kényszereiből és a rendszerleírás predikátumdefinícióiból álló elméletet, $\mathit{Err}_{\mathrm{sys}}$ a rendszerkényszerek hibapredikátumait, továbbá legyen $T_{\mathrm{sys}} = T_{\mathrm{str}} \cup \mathit{Err}_{\mathrm{sys}}$ és $T_\Gamma = T_{\mathrm{sys}} \cup \Gamma$. Az $s$ szcenárió tényei $P_0$-t a $P_s$ parciális modellé finomítják. A szcenárió kiegészített parciális modellje (\aref{chap:overview}.~fejezet) tehát formálisan a $P_s$ parciális modell a $T_\Gamma$ elmélettel együtt. Ha $\Gamma$ csak definíciókat és hibapredikátumokat tartalmaz, akkor \eqref{eq:bg-sol-mono} szerint
 \begin{equation}
 \mathrm{Sol}(P_s, T_\Gamma) \subseteq \mathrm{Sol}(P_s, T_{\mathrm{sys}}) \subseteq \mathrm{Sol}(P_s, T_{\mathrm{str}}), \label{eq:impl-chain}
 \end{equation}
-ahol a modelleket a rendszerleírás fogalmaira szűkítve tekintjük. Ha $\Gamma$ tényt, hatókört vagy osztályt is tartalmazhatna, a kezdeti parciális modell vagy a metamodell változna meg, és a lánc nem teljesülne. Az ellenőrzés ezért elutasítja azt a választ, amelynek kényszerei között a definíciókon és a hibapredikátumokon kívül más is szerepel: ezen a feltételen múlik, hogy egy ellentmondás okát utólag meg lehessen állapítani.
+ahol a modelleket a rendszerleírás fogalmaira szűkítve tekintjük. Ha $\Gamma$ tényt, hatókört vagy osztályt is tartalmazhatna, a kezdeti parciális modell vagy a 
+metamodell változna meg, és a lánc nem teljesülne. Az ellenőrzés ezért elutasítja azt a választ, amelynek kényszerei között a definíciókon és a hibapredikátumokon 
+kívül más is szerepel. Ezen a feltételen múlik, hogy egy ellentmondás okát utólag meg lehessen állapítani.
 
 
 %----------------------------------------------------------------------------
@@ -65,19 +84,28 @@ ahol a modelleket a rendszerleírás fogalmaira szűkítve tekintjük. Ha $\Gamm
 \label{sec:impl-prompt}
 %----------------------------------------------------------------------------
 
-Az \elem{1} hívás promptját a kiszolgáló a rendszerleírásból és a követelményből állítja össze. A rendszerleírásból három halmazt számít ki: a deklarált predikátumnevekét ($N_{\mathrm{pred}}$), a parciális modell megnevezett objektumainak neveit ($N_{\mathrm{obj}}$) és az új példányt nem engedő osztályokét ($K_{\mathrm{fix}}$). A prompt ezek felsorolásával írja elő, hogy
+Az \elem{1} hívás promptját a kiszolgáló a kezdeti parciális modellből és a követelményből állítja össze. Előbbiből három halmazt számít ki, a deklarált 
+predikátumnevekét ($N_{\mathrm{pred}}$), a kezdeti parciális modell megnevezett objektumainak neveit ($N_{\mathrm{obj}}$) és az új példányt nem engedő 
+osztályokét ($N_{\mathrm{fix}}$). A prompt ezek felsorolásával írja elő, hogy
 \begin{itemize}
 	\item $\Gamma$ új nevei diszjunktak legyenek $N_{\mathrm{pred}}$-től, amit egy kötelező névelőtag (\texttt{gen\_}) biztosít;
 	\item $N_{\mathrm{obj}}$ elemei csak argumentumként szerepeljenek, predikátumként soha;
-	\item $F_s$ csak tényeket tartalmazzon, és ne vezessen be $K_{\mathrm{fix}}$-beli osztályú új objektumot.
+	\item $F_s$ csak tényeket tartalmazzon, és ne vezessen be $N_{\mathrm{fix}}$-beli osztályú új objektumot.
 \end{itemize}
-Mindhárom szabály a modellek visszatérő hibáira felel: az újradeklarált név kétértelművé teszi a problémát, a predikátumként hívott objektumnév feloldás nélküli hivatkozás, a rögzített osztály új példánya pedig már a szerkezettel ütközik, így a szcenárió a bemenet szintjén ellentmondásos lesz. Mivel a halmazokat a kiszolgáló számítja, a prompt más rendszerleírásra is változtatás nélkül alkalmazható.
+Mindhárom szabály a modellek egy-egy visszatérő hibájára felel. Az újradeklarált név kétértelművé teszi a problémát, a predikátumként hívott objektumnév feloldás 
+nélküli hivatkozás, a rögzített osztály új példánya pedig már a szerkezettel ütközik, így a szcenárió a bemenet szintjén ellentmondásos lesz. Mivel a halmazokat a 
+kiszolgáló számítja, a prompt más rendszerleírásra is változtatás nélkül alkalmazható.
 
-A szcenárió csak a bemenetet rögzítheti. Ha egy elvárás mintája is szerepelne $F_s$-ben, az elvárás minden modellben a tények miatt teljesülne, akkor is, ha $\Gamma$ hibás; a szcenárió így semmit sem tesztelne. Az elvárt kimenetet ezért a modellgenerálásnak kell levezetnie.
+A szcenárió csak a bemenetet rögzítheti. Ha egy elvárás mintája is szerepelne $F_s$-ben, az elvárás minden modellben a tények miatt teljesülne, akkor is, 
+ha $\Gamma$ hibás. A szcenárió így semmit sem tesztelne. Az elvárt kimenetet ezért a modellgenerálásnak kell levezetnie.
 
-A válasz egyetlen JSON-objektum, amely a kényszereket, a stratégiát a $\sigma$ forrásleképezéssel, valamint a szcenáriókat a $v_s$-t leíró jelölésekkel tartalmazza. A kiszolgáló a nem pontosan formázott választ, például a kódblokkba csomagoltat, is értelmezi; a nem értelmezhetőt formai hibaként jelzi, és ez a többi hibához hasonlóan visszajut a modellhez.
+A válasz egyetlen JSON-objektum, amely a kényszereket, a stratégiát a $\sigma$ forrásleképezéssel, valamint a szcenáriókat a $v_s$-t leíró jelölésekkel tartalmazza. 
+A kiszolgáló a nem pontosan formázott választ, például a kódblokkba csomagoltat, is értelmezi. A nem értelmezhetőt formai hibaként jelzi, és ez a többi hibához 
+hasonlóan visszajut a modellhez.
 
-A futó példa elfogadott válaszában $\Gamma$ a rendszerleírás $\mathit{isTargetPassengerDisplay}$ és $\mathit{hasArrivalEvent}$ predikátumát hívja, nem definiálja újra, $F_{\mathrm{TS1}}$ pedig csak a $\mathit{t1}$ vonathoz kapcsolt új érkezést és ajtóállapotot vezeti be; az \texttt{ArrivalEvent} üzenetről nem tartalmaz tényt.
+A futó példa elfogadott válaszában $\Gamma$ a rendszerleírás $\mathit{isTargetPassengerDisplay}$ és $\mathit{hasArrivalEvent}$ predikátumát hívja, 
+nem definiálja újra, $F_{\mathrm{TS1}}$ pedig csak a $\mathit{t1}$ vonathoz kapcsolt új érkezést és ajtóállapotot vezeti be. Az \texttt{ArrivalEvent} üzenetről 
+nem tartalmaz tényt.
 
 
 %----------------------------------------------------------------------------
@@ -85,15 +113,22 @@ A futó példa elfogadott válaszában $\Gamma$ a rendszerleírás $\mathit{isTa
 \label{sec:impl-validation}
 %----------------------------------------------------------------------------
 
-Egy válasz megengedett, ha a kényszerek szintaktikailag helyesek, csak létező fogalmakra hivatkoznak, és $\Gamma$ csak definíciókat és hibapredikátumokat tartalmaz. Egy $s$ szcenárió elfogadott, ha $\mathrm{Sol}(P_s, T_\Gamma) \neq \emptyset$; ekkor a modellgenerálás ebből a halmazból ad tanúmodelleket. Ha a halmaz üres, a döntés a tartalmazási lánc \eqref{eq:impl-chain} további tagjain múlik. A szcenárió kizárható, ha
+Egy válasz megengedett, ha a kényszerek szintaktikailag helyesek, csak létező fogalmakra hivatkoznak, és $\Gamma$ csak definíciókat és hibapredikátumokat tartalmaz. 
+Egy $s$ szcenárió elfogadott, ha $\mathrm{Sol}(P_s, T_\Gamma) \neq \emptyset$. Ekkor a modellgenerálás ebből a halmazból ad példánymodellt. Ha a halmaz üres, a döntés 
+a tartalmazási lánc \eqref{eq:impl-chain} további tagjain múlik. A szcenárió kizárható, ha
 \begin{equation}
 \mathrm{Sol}(P_s, T_{\mathrm{str}}) = \emptyset \quad \text{és} \quad \exists c \in C\colon\ v_s(c) = \mathsf{false}, \label{eq:impl-exclude}
 \end{equation}
 minden más esetben elutasított. A válasz akkor elfogadott, ha megengedett, minden szcenáriója elfogadott vagy kizárt, és legalább egy szcenáriója elfogadott.
 
-A kizárás biztonságos. Ha $\mathrm{Sol}(P_s, T_{\mathrm{str}}) = \emptyset$, akkor a tartalmazási lánc szerint $\mathrm{Sol}(P_s, T_\Gamma) = \emptyset$ minden megengedett $\Gamma$ mellett, vagyis az ellentmondás a bemeneti helyzetből fakad, nem a formalizálásból. Egy ilyen negatív eset a rendszerben nem állhat elő, ezért tesztelni sem kell, és a kizárása nem takarhatja el $\Gamma$ hibáját. Pozitív szcenárió viszont nem zárható ki: az ő ellentmondása azt jelzi, hogy az LLM a követelmény helyzetét írta le hibásan. A $T_{\mathrm{str}}$ elméletet a rendszerleírásból úgy kapjuk, hogy minden hibapredikátumot közönséges predikátummá minősítünk át: a predikátumok definiálva maradnak, de modellt nem zárnak ki.
+A kizárás biztonságos. Ha $\mathrm{Sol}(P_s, T_{\mathrm{str}}) = \emptyset$, akkor a tartalmazási lánc szerint $\mathrm{Sol}(P_s, T_\Gamma) = \emptyset$ 
+minden megengedett $\Gamma$ mellett, vagyis az ellentmondás a bemeneti helyzetből fakad, nem a formalizálásból. Egy ilyen negatív eset a rendszerben nem állhat elő, 
+ezért tesztelni sem kell, és a kizárása nem takarhatja el $\Gamma$ hibáját. Pozitív szcenárió viszont nem zárható ki, mert az ellentmondása azt jelzi, hogy az LLM a 
+követelmény helyzetét írta le hibásan. A $T_{\mathrm{str}}$ elméletet a rendszerleírásból úgy kapjuk, hogy minden hibapredikátumot közönséges predikátummá minősítünk 
+át. A predikátumok definiálva maradnak, de modellt nem zárnak ki.
 
-Az elutasított, de szerkezetileg lehetséges szcenáriókra a $T_{\mathrm{sys}}$ elmélet vizsgálata azt is megmutatja, hogy az ellentmondást a kényszerek vagy a rendszerkényszerek okozzák (\aref{tab:impl-cases}.~táblázat). Ez a diagnózis a futási naplóba kerül; az LLM nem kapja meg, mert az már célzott javítási tanács volna.
+Az elutasított, de szerkezetileg lehetséges szcenáriókra a $T_{\mathrm{sys}}$ elmélet vizsgálata azt is megmutatja, hogy az ellentmondást az LLM kényszerei vagy
+a rendszerkényszerek okozzák (\aref{tab:impl-cases}.~táblázat). Ez a diagnózis a futási naplóba kerül, az LLM nem kapja meg, mert az már célzott javítási tanács lenne.
 
 \begin{table}[!ht]
 	\footnotesize
@@ -103,18 +138,25 @@ Az elutasított, de szerkezetileg lehetséges szcenáriókra a $T_{\mathrm{sys}}
 		$\mathrm{Sol}(P_s, T_\Gamma)$ & $\mathrm{Sol}(P_s, T_{\mathrm{sys}})$ & $\mathrm{Sol}(P_s, T_{\mathrm{str}})$ & Döntés \\
 		\midrule
 		$\neq \emptyset$ & $(\neq \emptyset)$ & $(\neq \emptyset)$ & elfogadott \\
-		$= \emptyset$ & $\neq \emptyset$ & $(\neq \emptyset)$ & elutasított: a kényszerek legális állapotot zárnak ki \\
-		$= \emptyset$ & $= \emptyset$ & $\neq \emptyset$ & elutasított: a szcenárió a rendszerkényszereknek mond ellent \\
+		$= \emptyset$ & $\neq \emptyset$ & $(\neq \emptyset)$ & elutasított (a kényszerek legális állapotot zárnak ki) \\
+		$= \emptyset$ & $= \emptyset$ & $\neq \emptyset$ & elutasított (a szcenárió a rendszerkényszereknek mond ellent) \\
 		$= \emptyset$ & $(= \emptyset)$ & $= \emptyset$ & negatív esetnél kizárt, egyébként elutasított \\
 		\bottomrule
 	\end{tabular}
-	\caption{Az ellenőrzés lehetséges kimenetei. A zárójeles értékek a tartalmazási láncból következnek, ezért nem kell őket külön vizsgálni; más kombináció nem fordulhat elő.}
+	\caption{Az ellenőrzés lehetséges kimenetei. A zárójeles értékek a tartalmazási láncból következnek, ezért nem kell őket külön vizsgálni. Más 
+	kombináció nem fordulhat elő.}
 	\label{tab:impl-cases}
 \end{table}
 
-A futó példa első válaszában $\Gamma$ egy további hibapredikátumot is tartalmazott, amely érkezéskor az utaskijelzőn kívül minden célporton tiltotta az \texttt{ArrivalEvent} üzenetet. A rendszerkényszerek közé tartozó \texttt{missingArrivalEventBubble} hibapredikátum miatt viszont minden olyan modellben, amelyben a vonat érkezik, a $\mathit{hasArrivalEvent}(\mathit{trainControlPort})$ is igaz, így ugyanez a modell a többlettiltást sérti. Az érkezést leíró szcenáriók ezért a táblázat második sorába kerültek: a rendszer szerint lehetségesek voltak, csak a kényszerek zárták ki őket.
+A futó példa első válaszában $\Gamma$ egy további hibapredikátumot is tartalmazott, amely érkezéskor az utaskijelzőn kívül minden célporton tiltotta az 
+\texttt{ArrivalEvent} üzenetet. A rendszerkényszerek közé tartozó \texttt{missingArrivalEventBubble} hibapredikátum miatt viszont minden olyan modellben, 
+amelyben a vonat érkezik, a $\mathit{hasArrivalEvent}(\mathit{trainControlPort})$ is igaz, így ugyanez a modell a követelményen túlmenő tiltást sérti. Az érkezést leíró szcenáriók 
+ezért a táblázat második sorába kerültek, mert a rendszer szerint lehetségesek voltak, csak a kényszerek zárták ki őket.
 
-A modellgenerálás időkorláttal fut, ezért minden vizsgálatnak harmadik kimenete is lehet: eldöntetlen. Az eldöntetlen eredmény nem bizonyít ellentmondást, ezért kizárást sosem indokol, és a szcenárió elutasított. Tanúmodellek keresésekor a generátor időtúllépéskor a már megtalált modelleket sem adja vissza, ezért a vezérlő a kért modellszámot felezve új generálást indít ($n, \lfloor n/2 \rfloor, \dots, 1$). Így szcenáriónként legfeljebb $\lfloor \log_2 n \rfloor + 1$ generálás fut, és a szcenárió csak akkor bukik időtúllépéssel, ha egyetlen modell sem készül el.
+A modellgenerálás időkorláttal fut, ezért minden vizsgálatnak harmadik kimenete is lehet, az eldöntetlen. Az eldöntetlen eredmény nem bizonyít ellentmondást, 
+ezért kizárást sosem indokol, és a szcenárió elutasított. Példánymodellek keresésekor a generátor időtúllépéskor a már megtalált modelleket sem adja vissza, ezért a 
+vezérlő a kért modellszámot felezve új generálást indít ($n, \lfloor n/2 \rfloor, \dots, 1$). Így szcenáriónként legfeljebb $\lfloor \log_2 n \rfloor + 1$ generálás 
+fut, és a szcenárió csak akkor bukik időtúllépéssel, ha egyetlen modell sem készül el.
 
 
 %----------------------------------------------------------------------------
@@ -122,9 +164,14 @@ A modellgenerálás időkorláttal fut, ezért minden vizsgálatnak harmadik kim
 \label{sec:impl-feedback}
 %----------------------------------------------------------------------------
 
-Az \elem{5} visszacsatolás egy elutasított válasz összes hibaüzenetét egyetlen üzenetbe fűzi: a vezérlő egy válasz minden szcenárióját akkor is ellenőrzi, ha egy korábbi szcenárió már elbukott, így egy javítási kör az összes hibát kezelheti. A Refinery a hibák helyét a rendszerleírásból, a kényszerekből és a tényekből összefűzött szövegben adja meg, amelyet az LLM sosem látott. A vezérlő ezért minden hibahelyet a kényszerek, illetve az érintett szcenárió tényeinek saját sorszámára képez le, és a hibás sort is beidézi; az LLM így a saját szövegében találja meg a hibát.
+Az \elem{5} visszacsatolás egy elutasított válasz összes hibaüzenetét egyetlen üzenetbe fűzi. A vezérlő egy válasz minden szcenárióját akkor is ellenőrzi, 
+ha egy korábbi szcenárió már elbukott, így egy javítási kör az összes hibát kezelheti. A Refinery a hibák helyét a rendszerleírásból, a kényszerekből és a 
+tényekből összefűzött szövegben adja meg, amelyet az LLM sosem látott. A vezérlő ezért minden hibahelyet a kényszerek, illetve az érintett szcenárió tényeinek 
+saját sorszámára képez le, és a hibás sort is beidézi. Az LLM így a saját szövegében találja meg a hibát.
 
-A kiszolgáló a következő kérés promptját a nyers hibaüzenettel, a felismert hibamintákhoz tartozó általános tanácsokkal (\aref{tab:impl-hints}.~táblázat) és a teljes válasz újraírásának utasításával egészíti ki; az előző választ nem küldi vissza. A tanácsok csak a hibaüzenet mintájától függenek, a követelménytől nem: a nyelv szabályait magyarázzák, a helyes formalizálásról nem árulnak el semmit.
+A kiszolgáló a következő kérés promptját a nyers hibaüzenettel, a felismert hibamintákhoz tartozó általános tanácsokkal (\aref{tab:impl-hints}.~táblázat) és a 
+teljes válasz újraírásának utasításával egészíti ki. Az előző választ nem küldi vissza. A tanácsok csak a hibaüzenet mintájától függenek, a követelménytől nem. 
+A nyelv szabályait magyarázzák, a helyes formalizálásról nem árulnak el semmit.
 
 \begin{table}[!ht]
 	\footnotesize
@@ -133,8 +180,8 @@ A kiszolgáló a következő kérés promptját a nyers hibaüzenettel, a felism
 		\toprule
 		Hibaüzenet (minta) & Javítási tanács \\
 		\midrule
-		\texttt{Duplicate name}, \texttt{Ambiguous reference to Relation} & a metamodellben már létező relációt ne deklarálja újra, hanem hívja meg; új név csak \texttt{gen\_} előtaggal \\
-		\texttt{Couldn't resolve reference to Relation} & csak deklarált nevet használjon; csomópontnév csak argumentum lehet \\
+		\texttt{Duplicate name}, \texttt{Ambiguous reference to Relation} & a metamodellben már létező relációt ne deklarálja újra, hanem hívja meg, új név csak \texttt{gen\_} előtaggal \\
+		\texttt{Couldn't resolve reference to Relation} & csak deklarált nevet használjon, csomópontnév csak argumentum lehet \\
 		\texttt{missing ')' at ';'}, \texttt{extraneous input ')'} & a zárójelezett diszjunkciót segédpredikátumba kell kiemelni \\
 		\texttt{Expected boolean expression} & a szabálytörzs minden eleme relációhívás vagy annak tagadása \\
 		\texttt{no viable alternative at input '='} & nincs egyenlőség- és értékadás-operátor \\
@@ -146,7 +193,9 @@ A kiszolgáló a következő kérés promptját a nyers hibaüzenettel, a felism
 	\label{tab:impl-hints}
 \end{table}
 
-A futó példa első válaszára adott hibaüzenet csak az elutasított szcenáriókat sorolta fel. Ellentmondásra nincs általános tanács, így a modell a nyers üzeneten és az újraírási utasításon kívül mást nem kapott. A második válasz elhagyta a többlettiltást, a szerkezeti tényt leíró harmadik feltételt és a duplikált elvárást, és minden szcenáriója elfogadott lett.
+A futó példa első válaszára adott hibaüzenet csak az elutasított szcenáriókat sorolta fel. Ellentmondásra nincs általános tanács, így a modell a nyers 
+üzeneten és az újraírási utasításon kívül mást nem kapott. A második válasz elhagyta a követelményen túlmenő tiltást, a szerkezeti tényt leíró harmadik feltételt és a 
+duplikált elvárást, és minden szcenáriója elfogadott lett.
 
 
 %----------------------------------------------------------------------------
@@ -154,13 +203,19 @@ A futó példa első válaszára adott hibaüzenet csak az elutasított szcenár
 \label{sec:impl-oracle}
 %----------------------------------------------------------------------------
 
-Egy elfogadott szcenárió tanúmodelljei a rendszer lehetséges állapotai az adott bemenet mellett. Egy modellt igaz tényeinek halmazával azonosítva egy $a$ tény lehetséges, ha valamelyik modellben szerepel, és szükségszerű, ha mindegyikben; ez utóbbi \eqref{eq:bg-necessary} szerint egy kielégíthetetlenség-vizsgálattal dönthető el. A generátor a modellhalmaznak csak egy $\mathcal{I} \subseteq \mathrm{Sol}(P_s, T_\Gamma)$ mintáját adja vissza, amelyre
+Egy elfogadott szcenárió példánymodelljei a rendszer lehetséges állapotai az adott bemenet mellett. Egy modellt igaz tényeinek halmazával azonosítva egy $a$ tény 
+lehetséges, ha valamelyik modellben szerepel, és szükségszerű, ha mindegyikben. Ez utóbbi \eqref{eq:bg-necessary} szerint egy kielégíthetetlenség-vizsgálattal 
+dönthető el. A generátor a modellhalmaznak csak egy $\mathcal{M} \subseteq \mathrm{Sol}(P_s, T_\Gamma)$ mintáját adja vissza, amelyre
 \begin{equation}
-\bigcap_{I \in \mathcal{I}} I \;\supseteq \bigcap_{I \in \mathrm{Sol}(P_s, T_\Gamma)} I. \label{eq:impl-sample}
+\bigcap_{M \in \mathcal{M}} M \;\supseteq \bigcap_{M \in \mathrm{Sol}(P_s, T_\Gamma)} M. \label{eq:impl-sample}
 \end{equation}
-A minta közös tényei tehát a szükségszerű tények felülbecslései: egy tény attól, hogy minden megtalált modellben szerepel, még nem szükségszerű, különösen, mert a generátor nem egyenletesen mintavételez. A riport ezért a modelleket tanúként mutatja be -- szcenáriónként az elsőt, a parciális modell rögzített tényei és $F_s$ nélkül --, és szükségszerűséget nem állít; ennek igazolásához tényenként egy további ellentmondás-vizsgálat kellene.
+A minta közös tényei tehát a szükségszerű tények felülbecslései. Egy tény attól, hogy minden megtalált modellben szerepel, még nem szükségszerű, különösen, 
+mert a generátor nem egyenletesen mintavételez. A riport ezért a modelleket csak tanúként mutatja be. Szcenáriónként az első modellt közli, a kezdeti parciális modell 
+rögzített tényei és $F_s$ nélkül, és szükségszerűséget nem állít. Ennek igazolásához tényenként egy további ellentmondás-vizsgálat kellene.
 
-A TS1 esetén az E1 elvárás szükségszerűsége ugyanakkor magából $\Gamma$-ból következik. $F_{\mathrm{TS1}}$ mellett $\alpha(\mathit{t1})$ igaz, az utaskijelző portjára az $\mathit{isTargetPassengerDisplay}$ teljesül, így az $\varepsilon$ hibapredikátum miatt minden modellben $\mathit{hasArrivalEvent}(\mathit{passengerDisplayPort})$; erre a tényre a szükségszerűség feltétele konstrukció szerint teljesül.
+A TS1 esetén az E1 elvárás szükségszerűsége ugyanakkor magából $\Gamma$-ból következik. $F_{\mathrm{TS1}}$ mellett $\alpha(\mathit{t1})$ igaz, az utaskijelző 
+portjára az $\mathit{isTargetPassengerDisplay}$ teljesül, így az $\varepsilon$ hibapredikátum miatt minden modellben teljesül a 
+$\mathit{hasArrivalEvent}(\mathit{passengerDisplayPort})$, vagyis erre a tényre a szükségszerűség konstrukció szerint fennáll.
 
 
 %----------------------------------------------------------------------------
@@ -168,26 +223,37 @@ A TS1 esetén az E1 elvárás szükségszerűsége ugyanakkor magából $\Gamma$
 \label{sec:impl-coverage}
 %----------------------------------------------------------------------------
 
-A \elem{6} elemzés a $v_s$ hozzárendeléseket a szcenáriók jelöléseiből állítja elő (\aref{sec:impl-model}.~szakasz). A nem deklarált azonosítókat elhagyja, az inkonzisztens jelölésű szcenáriót kihagyja az elemzésből, és mindkettőről megjegyzést ír a riportba; a futó példa első válasza például az E1 elvárást is feltüntette a feltételjelölések között. A szabályok formuláit rekurzívan leszálló elemző dolgozza fel a következő nyelvtan szerint, ahol $c \in C$:
+A \elem{6} elemzés a $v_s$ hozzárendeléseket a szcenáriók jelöléseiből állítja elő (\aref{sec:impl-model}.~szakasz). A nem deklarált elemeket elhagyja, 
+az inkonzisztens jelölésű szcenáriót kihagyja az elemzésből, és mindkettőről megjegyzést ír a riportba. A futó példa első válasza például az E1 elvárást is 
+feltüntette a feltételjelölések között. A szabályok formuláit az alábbi nyelvtan szerint elemezzük, ahol $c \in C$ tetszőleges feltétel.
 \begin{equation*}
 \varphi \mathrel{::=} \tau \mid \varphi \lor \tau, \qquad
 \tau \mathrel{::=} \pi \mid \tau \land \pi, \qquad
 \pi \mathrel{::=} \neg\pi \mid (\varphi) \mid c.
 \end{equation*}
-A nyelvtan a műveletek szokásos precedenciáját kódolja, és mindhárom műveletre több írásmódot is elfogad (például \texttt{\&\&}, \texttt{\&} és \texttt{AND}), mert a modellek ezeket vegyesen használják.
+A nyelvtan a műveletek szokásos precedenciáját kódolja, és mindhárom műveletre több írásmódot is elfogad (például \texttt{\&\&}, \texttt{\&} és \texttt{AND}), 
+mert a modellek ezeket vegyesen használják.
 
-A kiértékelés a négyértékű logika műveleteit követi (\aref{tab:bg-four}.~táblázat); jelölje $\varphi[v]$ a $\varphi$ értékét a $v$ hozzárendelés mellett. A hozzárendeléseken a pontonkénti információs rendezést véve a műveletek monotonitásából (\aref{thm:bg-monotone}.~tétel) bármely $\varphi$ formulára
+A kiértékelés a négyértékű logika műveleteit követi (\aref{tab:bg-four}.~táblázat), és jelölje $\varphi(v)$ a $\varphi$ értékét a $v$ hozzárendelés mellett. 
+A hozzárendeléseken a pontonkénti információs rendezést véve a műveletek monotonitásából (\aref{thm:bg-monotone}.~tétel) bármely $\varphi$ formulára
 \begin{equation}
-v \sqsubseteq v' \;\Longrightarrow\; \varphi[v] \sqsubseteq \varphi[v']. \label{eq:impl-monotone}
+v \sqsubseteq v' \;\Longrightarrow\; \varphi(v) \sqsubseteq \varphi(v'). \label{eq:impl-monotone}
 \end{equation}
-Konzisztens jelölés mellett ezért ha egy szabály értéke $\mathsf{true}$ vagy $\mathsf{false}$, akkor a jelöléseket kiegészítő bármely teljes, konzisztens hozzárendelés mellett is az marad, $\mathsf{unknown}$ esetén pedig a szabály a jelölések alapján eldöntetlen. Inkonzisztens jelölésnek nincs konzisztens kiegészítése, ezért belőle semmilyen lefedettség nem következik. Ha a nem jelölt feltételeket hamisnak vennénk, a garancia elveszne: egy csak a C2-t igaznak jelölő szcenárióban az R1 nem aktiválódónak látszana, holott a szcenárió modelljeiben a C1 is teljesülhet.
 
-Jelölje $\Sigma$ az elfogadott, konzisztens jelölésű szcenáriók halmazát; a kizárt szcenáriók nem számítanak. A lefedettségi mutatók $b \in \{\mathsf{true}, \mathsf{false}\}$ mellett:
+Konzisztens jelölés mellett ezért ha egy szabály értéke $\mathsf{true}$ vagy $\mathsf{false}$, akkor a jelöléseket kiegészítő bármely teljes, konzisztens 
+hozzárendelés mellett is az marad, $\mathsf{unknown}$ esetén pedig a szabály a jelölések alapján eldöntetlen. Inkonzisztens jelölésnek nincs konzisztens kiegészítése, 
+ezért belőle semmilyen lefedettség nem következik. Ha a nem jelölt feltételeket hamisnak vennénk, a garancia elveszne. Egy csak a C2-t igaznak jelölő szcenárióban 
+például az R1 nem aktiválódónak látszana, holott a szcenárió modelljeiben a C1 is teljesülhet.
+
+Jelölje $\mathcal{A}$ az elfogadott, konzisztens jelölésű szcenáriók halmazát, a kizárt szcenáriók tehát nem számítanak. A lefedettségi mutatókat $b \in \{\mathsf{true}, \mathsf{false}\}$ mellett a következőképpen definiáljuk.
 \begin{align}
-\mathrm{cov}^{b}_{C} &= \frac{\bigl|\{c \in C \mid \exists s \in \Sigma\colon v_s(c) = b\}\bigr|}{|C|}, \label{eq:impl-cov-c}\\
-\mathrm{cov}^{b}_{R} &= \frac{\bigl|\{r \in R \mid \exists s \in \Sigma\colon \varphi_r[v_s] = b\}\bigr|}{|R|}, \label{eq:impl-cov-r}\\
-\mathrm{cov}_{E} &= \frac{\bigl|\{e \in E \mid \exists s \in \Sigma\ \exists r \in R\colon e \in E_r \land \varphi_r[v_s] = \mathsf{true}\}\bigr|}{|E|}. \label{eq:impl-cov-e}
+\mathrm{cov}^{b}_{C} &= \frac{\bigl|\{c \in C \mid \exists s \in \mathcal{A}\colon v_s(c) = b\}\bigr|}{|C|}, \label{eq:impl-cov-c}\\
+\mathrm{cov}^{b}_{R} &= \frac{\bigl|\{r \in R \mid \exists s \in \mathcal{A}\colon \varphi_r(v_s) = b\}\bigr|}{|R|}, \label{eq:impl-cov-r}\\
+\mathrm{cov}_{E} &= \frac{\bigl|\{e \in E \mid \exists s \in \mathcal{A}\ \exists r \in R\colon e \in E_r \land \varphi_r(v_s) = \mathsf{true}\}\bigr|}{|E|}. \label{eq:impl-cov-e}
 \end{align}
-A feltételekre és a szabályokra vonatkozó mutatók együtt a feltétel/döntés lefedettségnek (\aref{sec:bg-testing}.~szakasz) felelnek meg, ahol a döntések a szabályok formulái.
+A feltételekre és a szabályokra vonatkozó mutatók együtt a feltétel/döntés lefedettségnek (\aref{sec:bg-testing}.~szakasz) felelnek meg, ahol a döntések a 
+szabályok formulái.
 
-A futó példában $v_{\mathrm{TS2}} = v_{\mathrm{TS4}} = \{\mathrm{C1} \mapsto \mathsf{false},\ \mathrm{C2} \mapsto \mathsf{false}\}$ és $v_{\mathrm{TS3}} = \{\mathrm{C1} \mapsto \mathsf{false},\ \mathrm{C2} \mapsto \mathsf{true}\}$. Az R1 formulájának értéke a TS1-ben $\mathsf{true}$, a többi szcenárióban $\mathsf{false}$, mert ott a C1 hamis, így mindegyik mutató értéke~1.
+A futó példában $v_{\mathrm{TS2}} = v_{\mathrm{TS4}} = \{\mathrm{C1} \mapsto \mathsf{false},\ \mathrm{C2} \mapsto \mathsf{false}\}$ és $v_{\mathrm{TS3}} = 
+\{\mathrm{C1} \mapsto \mathsf{false},\ \mathrm{C2} \mapsto \mathsf{true}\}$. Az R1 formulájának értéke a TS1-ben $\mathsf{true}$, a többi szcenárióban $\mathsf{false}$, 
+mert ott a C1 hamis, így mindegyik mutató értéke~1.
